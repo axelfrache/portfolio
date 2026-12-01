@@ -629,9 +629,8 @@ export default class Portfolio extends Component<Props, State> {
         <nav style={{ position: 'sticky', top: mobile ? 8 : 14, zIndex: 20, maxWidth: 1160, margin: (mobile ? '8px' : '14px') + ' auto 0', padding: mobile ? '0 8px' : '0 16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: mobile ? 8 : 20, flexWrap: 'wrap', padding: mobile ? '8px 8px 4px 12px' : '10px 10px 10px 16px', borderRadius: 14, background: 'var(--nav,rgba(22,23,26,.78))', backdropFilter: 'blur(14px)', border: LINE(.08) }}>
             <a href="#top" style={tapTarget(touch, { display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start' })}>
-              <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3,6px)', gap: 2 }}>
-                {[1, 1, 1, 1, 0, 1, 1, 1, 1].map((on, j) => <span key={j} style={{ width: 6, height: 6, background: on ? '#f5c518' : undefined }} />)}
-              </span>
+              {/* AF monogram (same file as the favicon); 32px = whole multiple of its 16px grid, so pixels stay crisp */}
+              <img src="/favicon.svg" alt="" width={32} height={32} style={{ display: 'block', flex: 'none' }} />
               <span style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-.01em' }}>axel frache</span>
             </a>
             {/* phones: second row = scrolling section links + language switch; desktop: inline */}
