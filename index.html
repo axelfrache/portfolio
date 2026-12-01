@@ -2,17 +2,73 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Axel Frache · DevOps & Software Engineer, Montpellier</title>
+    <meta name="description" content="Axel Frache, DevOps engineering apprentice in Montpellier: microservices, Kubernetes with GitOps, CI/CD and observability. Projects, stack and homelab." />
+    <link rel="canonical" href="%SITE_URL%/" />
+    <meta name="author" content="Axel Frache" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#0d0e10" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Axel Frache · software engineer / devops</title>
-    <meta name="description" content="Portfolio of Axel Frache, DevOps engineering apprentice: microservices, Kubernetes, GitOps and observability." />
+
+    <!-- social previews (LinkedIn, Slack, X, Discord…) -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:site_name" content="Axel Frache" />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:title" content="Axel Frache · DevOps & Software Engineer" />
+    <meta property="og:description" content="Microservices, Kubernetes with GitOps, CI/CD and observability, from the dev machine to production." />
+    <meta property="og:image" content="%SITE_URL%/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Axel Frache, software engineer / devops, next to a pixel-art isometric construction site" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta property="profile:first_name" content="Axel" />
+    <meta property="profile:last_name" content="Frache" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Axel Frache · DevOps & Software Engineer" />
+    <meta name="twitter:description" content="Microservices, Kubernetes with GitOps, CI/CD and observability, from the dev machine to production." />
+    <meta name="twitter:image" content="%SITE_URL%/og.png" />
+
+    <!-- structured data: who this site is about -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "%SITE_URL%/#person",
+            "name": "Axel Frache",
+            "url": "%SITE_URL%/",
+            "image": "%SITE_URL%/og.png",
+            "jobTitle": "DevOps engineering apprentice",
+            "worksFor": { "@type": "Organization", "name": "MARCO par Agysoft" },
+            "affiliation": { "@type": "CollegeOrUniversity", "name": "Polytech Montpellier" },
+            "alumniOf": { "@type": "CollegeOrUniversity", "name": "IUT Montpellier-Sète" },
+            "address": { "@type": "PostalAddress", "addressLocality": "Montpellier", "addressCountry": "FR" },
+            "knowsAbout": ["DevOps", "Kubernetes", "GitOps", "FluxCD", "CI/CD", "Docker", "Terraform", "Observability", "OpenTelemetry", "Prometheus", "Grafana", "Microservices", "Java", "Spring Boot", "Go", "Rust", "React"],
+            "sameAs": ["https://github.com/axelfrache", "https://www.linkedin.com/in/axel-frache", "https://blog.axelfrache.com"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "%SITE_URL%/#website",
+            "url": "%SITE_URL%/",
+            "name": "Axel Frache",
+            "inLanguage": ["en", "fr"],
+            "author": { "@id": "%SITE_URL%/#person" }
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="font-family:sans-serif;color:#ecebe6;padding:24px">Axel Frache, DevOps engineering apprentice in Montpellier. This portfolio needs JavaScript. Find my work on <a href="https://github.com/axelfrache" style="color:#f5c518">GitHub</a> and <a href="https://www.linkedin.com/in/axel-frache" style="color:#f5c518">LinkedIn</a>.</p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

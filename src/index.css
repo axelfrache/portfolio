@@ -5,6 +5,7 @@ a{color:var(--fg,#ecebe6);text-decoration:none}
 @media (hover:hover){a:hover{color:#f5c518}}
 .no-scrollbar{scrollbar-width:none}
 .no-scrollbar::-webkit-scrollbar{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01ms!important}}
 /* offscreen: pause CSS animations, and skip rendering 3D scenes altogether (see offscreen.ts) */
 [data-offscreen],[data-offscreen] *{animation-play-state:paused!important}
 [data-offscreen][data-scene]>:first-child{content-visibility:hidden}

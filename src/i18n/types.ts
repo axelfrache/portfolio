@@ -30,6 +30,8 @@ export interface Messages {
     ctx: Record<string, string>;
     studies: string;
     train: { station: string; choo: string; meow: string };
+    /** screen-reader description of the train scene */
+    sceneLabel: string;
   };
   parcours: {
     eyebrow: string; title: string; degree: string; current: string; present: string;

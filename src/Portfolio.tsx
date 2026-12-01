@@ -122,6 +122,7 @@ export default class Portfolio extends Component<Props, State> {
       e.preventDefault();
       const navH = document.querySelector('nav')?.offsetHeight ?? 58; // nav is sticky: land below it
       const y0 = window.scrollY, y1 = Math.max(0, t.getBoundingClientRect().top + y0 - navH - 26), dy = y1 - y0;
+      if (!this.motion) { window.scrollTo({ top: y1, behavior: 'instant' }); return; }
       const dur = Math.min(1100, 450 + Math.abs(dy) * .25), t0 = performance.now();
       cancelAnimationFrame(this._scrollRaf);
       const ease = (p: number) => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
@@ -460,7 +461,7 @@ export default class Portfolio extends Component<Props, State> {
     const s = this.state.sScale ?? 1;
     return (
       <div style={{ position: 'relative', width: '100%', height: 480 * s }}>
-        <div ref={this.trainStageRef} style={{ position: 'absolute', left: '50%', top: 0, width: 920, height: 480, marginLeft: -460 * s, transform: 'scale(' + s + ')', transformOrigin: '0 0' }} />
+        <div ref={this.trainStageRef} role="img" aria-label={this.t.stack.sceneLabel} style={{ position: 'absolute', left: '50%', top: 0, width: 920, height: 480, marginLeft: -460 * s, transform: 'scale(' + s + ')', transformOrigin: '0 0' }} />
       </div>
     );
   }
@@ -585,8 +586,8 @@ export default class Portfolio extends Component<Props, State> {
     const selected = INVENTORY.flatMap((c, ci) => c.items.filter(([ab]) => ab === selK).map(([ab, n, proj]) => (
       { n, ctx: T.stack.ctx[ab], proj: proj.map(p => (p === STUDIES ? T.stack.studies : p)), color: c.color, css: 'url(' + logoUrl(ab) + ')', where: T.stack.wagon(c.k, T.pipeline.stages[STAGES[ci].k].t) }
     )))[0];
-    const paused = !!this.state.paused;
     const motion = this.motion;
+    const paused = !!this.state.paused || !motion; // reduced motion: the train stays at the station
     const { mobile = false, touch = false, canHover = true } = this.props;
 
     const rootVars = {
@@ -667,7 +668,7 @@ export default class Portfolio extends Component<Props, State> {
               <Hov href="https://github.com/axelfrache" style={ghostBtn} hover={HOVER_BG}>GitHub ↗</Hov>
             </div>
           </div>
-          <div ref={this.sceneRef} data-scene style={{ width: '100%', maxWidth: 600, justifySelf: 'center', position: 'relative' }}>
+          <div ref={this.sceneRef} data-scene aria-hidden="true" style={{ width: '100%', maxWidth: 600, justifySelf: 'center', position: 'relative' }}>
             {this.buildScene()}
           </div>
         </header>
@@ -684,9 +685,9 @@ export default class Portfolio extends Component<Props, State> {
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: "'Silkscreen'", fontSize: 12, color: 'var(--sub,#c9c8c2)', padding: '7px 11px', borderRadius: 8, background: 'rgba(var(--ov,13,14,16),.72)', backdropFilter: 'blur(6px)', whiteSpace: 'nowrap' }}>
                 <span style={{ width: 8, height: 8, background: paused ? '#f5c518' : '#5fd068' }} />{paused ? T.stack.docked : T.stack.running}
               </span>
-              <Hov as="button" onClick={() => this.setState(st => ({ paused: !st.paused }))} style={tapTarget(touch, { ...UNSET, pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 10, fontFamily: "'Silkscreen'", fontSize: 13, padding: '9px 14px', borderRadius: 10, background: '#f5c518', color: '#0d0e10', boxShadow: 'inset 0 -3px 0 #c99a00', whiteSpace: 'nowrap' })} hover={{ background: '#ffd83d' }}>
+              {motion && <Hov as="button" onClick={() => this.setState(st => ({ paused: !st.paused }))} style={tapTarget(touch, { ...UNSET, pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 10, fontFamily: "'Silkscreen'", fontSize: 13, padding: '9px 14px', borderRadius: 10, background: '#f5c518', color: '#0d0e10', boxShadow: 'inset 0 -3px 0 #c99a00', whiteSpace: 'nowrap' })} hover={{ background: '#ffd83d' }}>
                 {paused ? T.stack.resume : T.stack.pause}
-              </Hov>
+              </Hov>}
             </div>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 14, marginTop: 14 }}>
@@ -745,7 +746,7 @@ export default class Portfolio extends Component<Props, State> {
             </div>
           </div>
           <div style={COL(14)}>
-            <div ref={this.labRef} data-scene style={SCENE_BOX}>
+            <div ref={this.labRef} data-scene aria-hidden="true" style={SCENE_BOX}>
               {this.buildLabScene()}
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,190px),1fr))', gap: 10 }}>

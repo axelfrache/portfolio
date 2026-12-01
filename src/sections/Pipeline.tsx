@@ -48,7 +48,7 @@ export const Pipeline = memo(function Pipeline({ ink, motion, autoTour }: { ink:
             );
           })}
         </div>
-        <div ref={pauseRef} style={{ position: 'relative', height: 92, margin: '0 10%', borderBottom: '2px dashed rgba(var(--ln,255,255,255),.12)' }}>
+        <div ref={pauseRef} aria-hidden="true" style={{ position: 'relative', height: 92, margin: '0 10%', borderBottom: '2px dashed rgba(var(--ln,255,255,255),.12)' }}>
           <Truck stage={stage} motion={motion} />
         </div>
         <div style={{ padding: mobile ? 20 : 28, ...COL(mobile ? 24 : 28) }}>

@@ -6,7 +6,7 @@ import { usePauseOffscreen } from '../offscreen.ts';
 export const Marquee = memo(function Marquee({ motion }: { motion: boolean }) {
   const pauseRef = usePauseOffscreen<HTMLDivElement>();
   return (
-    <div ref={pauseRef} style={{ borderTop: LINE(.08), borderBottom: LINE(.08), padding: '16px 0', overflow: 'hidden' }}>
+    <div ref={pauseRef} aria-hidden="true" style={{ borderTop: LINE(.08), borderBottom: LINE(.08), padding: '16px 0', overflow: 'hidden' }}>
       <div style={{ display: 'flex', gap: 28, width: 'max-content', animation: motion ? 'marquee 40s linear infinite' : 'none' }}>
         {[...MARQUEE, ...MARQUEE].map((t, j) => (
           <span key={j} style={{ display: 'flex', alignItems: 'center', gap: 28, whiteSpace: 'nowrap' }}>

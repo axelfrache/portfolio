@@ -3,8 +3,8 @@ import type { Messages } from './types.ts';
 /* English: the default language. */
 export const en: Messages = {
   meta: {
-    title: 'Axel Frache · software engineer / devops',
-    description: 'Portfolio of Axel Frache, DevOps engineering apprentice: microservices, Kubernetes, GitOps and observability.',
+    title: 'Axel Frache · DevOps & Software Engineer, Montpellier',
+    description: 'Axel Frache, DevOps engineering apprentice in Montpellier: microservices, Kubernetes with GitOps, CI/CD and observability. Projects, stack and homelab.',
   },
   nav: {
     links: { pipeline: 'Skills', stack: 'Tech stack', parcours: 'Experience', homelab: 'Homelab', projets: 'Projects' },
@@ -97,6 +97,7 @@ export const en: Messages = {
     },
     studies: 'School',
     train: { station: 'stack station', choo: 'choo choo!', meow: 'meow!' },
+    sceneLabel: 'Isometric toy train looping around a station, carrying crates with the logos of my tech stack.',
   },
   parcours: {
     eyebrow: '03 / career',

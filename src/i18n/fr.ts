@@ -3,8 +3,8 @@ import type { Messages } from './types.ts';
 /* French: the original copy of the site. */
 export const fr: Messages = {
   meta: {
-    title: 'Axel Frache · software engineer / devops',
-    description: "Portfolio d'Axel Frache, apprenti ingénieur DevOps : microservices, Kubernetes, GitOps et observabilité.",
+    title: 'Axel Frache · Ingénieur DevOps & logiciel, Montpellier',
+    description: 'Axel Frache, apprenti ingénieur DevOps à Montpellier : microservices, Kubernetes en GitOps, CI/CD et observabilité. Projets, stack et homelab.',
   },
   nav: {
     links: { pipeline: 'Compétences', stack: 'Technologies', parcours: 'Expérience', homelab: 'Homelab', projets: 'Projets' },
@@ -97,6 +97,7 @@ export const fr: Messages = {
     },
     studies: 'Études',
     train: { station: 'gare · stack', choo: 'tchou tchou !', meow: 'miaou !' },
+    sceneLabel: "Train isométrique qui tourne autour d'une gare, chargé de caisses aux logos de ma stack.",
   },
   parcours: {
     eyebrow: '03 / parcours',

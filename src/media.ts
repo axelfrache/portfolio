@@ -6,6 +6,8 @@ export const MOBILE = '(max-width: 640px)';
 export const TOUCH = '(pointer: coarse)';
 /** A real hover (mouse, trackpad): hover styles and hover-driven behaviour only apply there. */
 export const HOVER = '(hover: hover)';
+/** The visitor asked the OS for less motion. */
+export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
 
 export function useMedia(query: string) {
   return useSyncExternalStore(
