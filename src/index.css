@@ -1,0 +1,22 @@
+html{scroll-padding-top:84px}
+body{margin:0;background:#0d0e10}
+a{color:#ecebe6;text-decoration:none}
+a:hover{color:#f5c518}
+/* offscreen: pause CSS animations, and skip rendering 3D scenes altogether (see offscreen.ts) */
+[data-offscreen],[data-offscreen] *{animation-play-state:paused!important}
+[data-offscreen][data-scene]>:first-child{content-visibility:hidden}
+@keyframes truck{0%{transform:translate3d(0px,0,0) scale3d(.01,.01,.01)}6%{transform:translate3d(14px,0,0) scale3d(1,1,1)}88%{transform:translate3d(256px,0,0) scale3d(1,1,1)}100%{transform:translate3d(270px,0,0) scale3d(.01,.01,.01)}}
+@keyframes bob{0%,100%{transform:translateZ(0)}50%{transform:translateZ(14px)}}
+@keyframes slew{0%,100%{transform:rotateZ(-10deg)}50%{transform:rotateZ(12deg)}}
+@keyframes hop{0%{transform:translate3d(0,0,0) scale3d(1,1,.9)}4%{transform:translate3d(6px,0,6px) scale3d(1,1,1.08)}9%{transform:translate3d(20px,0,18px)}14%{transform:translate3d(34px,0,6px)}17%{transform:translate3d(40px,0,0) scale3d(1,1,.88)}21%{transform:translate3d(40px,0,0) scale3d(1,1,1)}36%{transform:translate3d(40px,0,0) scale3d(1,1,.9)}43%{transform:translate3d(60px,0,18px) scale3d(1,1,1.06)}50%{transform:translate3d(80px,0,0) scale3d(1,1,.88)}54%{transform:translate3d(80px,0,0) scale3d(1,1,1)}72%{transform:translate3d(80px,0,0) rotateZ(0deg)}76%{transform:translate3d(80px,0,0) rotateZ(180deg)}86%{transform:translate3d(40px,0,26px) rotateZ(180deg)}96%{transform:translate3d(0,0,0) rotateZ(180deg)}99%{transform:translate3d(0,0,0) rotateZ(360deg)}100%{transform:translate3d(0,0,0) rotateZ(360deg)}}
+@keyframes puff{0%{transform:translate3d(0,0,0) scale3d(.3,.3,.3)}20%{transform:translate3d(-6px,0,14px) scale3d(1,1,1)}100%{transform:translate3d(-44px,-8px,78px) scale3d(0,0,0)}}
+@keyframes flow{to{stroke-dashoffset:-36}}
+@keyframes belt{to{background-position:24px 0}}
+@keyframes packet{0%{transform:translate3d(0,0,0) scale3d(0,0,0)}8%{transform:translate3d(6px,0,0) scale3d(1,1,1)}92%{transform:translate3d(86px,0,0) scale3d(1,1,1)}100%{transform:translate3d(94px,0,0) scale3d(0,0,0)}}
+@keyframes bar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes tailw{0%,100%{transform:rotateX(-18deg) rotateY(6deg)}50%{transform:rotateX(18deg) rotateY(-6deg)}}
+@keyframes swish{0%,100%{transform:rotateZ(-28deg)}50%{transform:rotateZ(28deg)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes rumble{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes marquee{to{transform:translateX(-50%)}}
+@keyframes cursor{50%{opacity:0}}
