@@ -15,3 +15,11 @@ export const UNSET: CSSProperties = { all: 'unset', cursor: 'pointer' };
 export const HOVER_BG: CSSProperties = { background: 'rgba(var(--ln,255,255,255),.06)' };
 export const CARD: CSSProperties = { borderRadius: 20, border: LINE(.08), background: 'var(--card,#141518)' };
 export const icon = (css: string, size: number): CSSProperties => ({ width: size, height: size, display: 'block', background: css + ' center/contain no-repeat' });
+
+/** Vertical rhythm of the sections: tighter on phones. */
+export const sectionPad = (mobile: boolean, desktop = '72px 24px') => (mobile ? '48px 24px' : desktop);
+/** Minimum tap target on touch screens. */
+export const TAP = 40;
+/** On touch screens, makes an element at least TAP px tall (content vertically centered). */
+export const tapTarget = (touch: boolean, s: CSSProperties): CSSProperties =>
+  touch ? { ...s, minHeight: TAP, boxSizing: 'border-box', display: s.display ?? 'flex', alignItems: 'center', justifyContent: s.justifyContent ?? 'center' } : s;

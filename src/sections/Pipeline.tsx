@@ -4,6 +4,7 @@ import { STAGES, TPAL, TRUCK, iconUrl } from '../data.ts';
 import { COL, LINE, UNSET, WRAP, icon } from '../styles.ts';
 import { SectionHead } from '../SectionHead.tsx';
 import { usePauseOffscreen } from '../offscreen.ts';
+import { MOBILE, useMedia } from '../media.ts';
 
 /** Pixel truck: static cells, built once. */
 const TRUCK_CELLS = TRUCK.flatMap((row, r) => [...row].map((ch, c) => <div key={r + '-' + c} style={{ background: TPAL[ch] || 'transparent' }} />));
@@ -21,6 +22,7 @@ export const Pipeline = memo(function Pipeline({ ink, motion, autoTour }: { ink:
   const [stage, setStage] = useState(0);
   const [manual, setManual] = useState(false);
   const pauseRef = usePauseOffscreen<HTMLDivElement>();
+  const mobile = useMedia(MOBILE);
   useEffect(() => {
     if (manual || !autoTour) return;
     const t = setInterval(() => setStage(s => (s + 1) % STAGES.length), 3400);
@@ -29,16 +31,16 @@ export const Pipeline = memo(function Pipeline({ ink, motion, autoTour }: { ink:
   const cur = STAGES[stage];
 
   return (
-    <section id="pipeline" style={{ ...WRAP, padding: '96px 24px 72px' }}>
+    <section id="pipeline" style={{ ...WRAP, padding: mobile ? '56px 24px 48px' : '96px 24px 72px' }}>
       <SectionHead n="01 / pipeline" title="Du commit à la prod." mb={36} lead="Mes compétences, dans l'ordre où elles interviennent dans un cycle de livraison, avec les projets où je les ai pratiquées." />
       <div style={{ borderRadius: 20, border: LINE(.08), background: 'linear-gradient(180deg,var(--card,#16171a),var(--card2,#111215))', overflow: 'hidden' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,minmax(0,1fr))', borderBottom: LINE(.08) }}>
           {STAGES.map((s, idx) => {
             const on = idx === stage;
             return (
-              <button key={s.id} onClick={() => { setStage(idx); setManual(true); }} style={{ ...UNSET, display: 'flex', flexDirection: 'column', gap: 8, padding: '18px 18px 16px', borderRight: LINE(.06), background: on ? 'rgba(245,197,24,.06)' : 'transparent', position: 'relative' }}>
-                <span style={{ fontFamily: "'Geist Mono'", fontSize: 12, color: 'var(--faint,#6f6e69)' }}>{s.id}</span>
-                <span style={{ fontFamily: "'Silkscreen'", fontSize: 'clamp(11px,1.5vw,17px)', color: on ? 'var(--acc,#f5c518)' : 'var(--fg,#ecebe6)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.k}</span>
+              <button key={s.id} onClick={() => { setStage(idx); setManual(true); }} style={{ ...UNSET, display: 'flex', flexDirection: 'column', gap: 8, padding: mobile ? '16px 2px 14px' : '18px 18px 16px', alignItems: mobile ? 'center' : undefined, minWidth: 0, borderRight: LINE(.06), background: on ? 'rgba(245,197,24,.06)' : 'transparent', position: 'relative' }}>
+                {!mobile && <span style={{ fontFamily: "'Geist Mono'", fontSize: 12, color: 'var(--faint,#6f6e69)' }}>{s.id}</span>}
+                <span style={{ fontFamily: "'Silkscreen'", fontSize: mobile ? 10 : 'clamp(11px,1.5vw,17px)', maxWidth: '100%', color: on ? 'var(--acc,#f5c518)' : 'var(--fg,#ecebe6)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{s.k}</span>
                 <span style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, background: on ? s.c : 'transparent' }} />
               </button>
             );
@@ -47,7 +49,7 @@ export const Pipeline = memo(function Pipeline({ ink, motion, autoTour }: { ink:
         <div ref={pauseRef} style={{ position: 'relative', height: 92, margin: '0 10%', borderBottom: '2px dashed rgba(var(--ln,255,255,255),.12)' }}>
           <Truck stage={stage} motion={motion} />
         </div>
-        <div style={{ padding: 28, ...COL(28) }}>
+        <div style={{ padding: mobile ? 20 : 28, ...COL(mobile ? 24 : 28) }}>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: '28px 40px', alignItems: 'start' }}>
             <div style={COL(18)}>
               <div style={COL(10)}>

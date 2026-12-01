@@ -2,7 +2,7 @@ import { Component, createElement as h, type CSSProperties, type ReactNode } fro
 import { Hov } from './Hov.tsx';
 import { DARK, INVENTORY, LAB, LIGHT, PROJECTS, STAGES, logoUrl, iconUrl, type LabId } from './data.ts';
 import { ease2, shade } from './util.ts';
-import { COL, EYEBROW, H2, HEAD_ROW, HOVER_BG, LEAD, LINE, PX_SQ, SCENE_BOX, TAG, UNSET, WRAP, icon } from './styles.ts';
+import { COL, EYEBROW, H2, HEAD_ROW, HOVER_BG, LEAD, LINE, PX_SQ, SCENE_BOX, TAG, TAP, UNSET, WRAP, icon, sectionPad, tapTarget } from './styles.ts';
 import { SectionHead } from './SectionHead.tsx';
 import { watchOffscreen } from './offscreen.ts';
 import type { TrainScene } from './train/TrainScene.ts';
@@ -46,7 +46,11 @@ interface TruckPart { x: number; w: number; n: PartNodes; cargo: boolean }
 type Seg = { t0: number; t1: number; k: 'wait' | 'turn' | 'hop' | 'land'; x?: number; y?: number; a?: number; a0?: number; a1?: number; x0?: number; y0?: number; x1?: number; y1?: number };
 type PathOp = ['wait', number] | ['turn', number, number] | ['hop', number, number, number];
 
-interface Props { motion?: boolean; autoTour?: boolean }
+interface Props {
+  motion?: boolean; autoTour?: boolean;
+  /** phone layout / finger input / real hover (see media.ts) */
+  mobile?: boolean; touch?: boolean; canHover?: boolean;
+}
 interface State {
   scale: number; sScale?: number; lScale?: number;
   hov: string | null; sel?: string; paused?: boolean; theme?: 'light' | 'dark'; labHov?: LabId | null;
@@ -112,7 +116,8 @@ export default class Portfolio extends Component<Props, State> {
       const a = (e.target as Element).closest?.('a[href^="#"]'); if (!a) return;
       const t = document.getElementById(a.getAttribute('href')!.slice(1)); if (!t) return;
       e.preventDefault();
-      const y0 = window.scrollY, y1 = Math.max(0, t.getBoundingClientRect().top + y0 - 84), dy = y1 - y0;
+      const navH = document.querySelector('nav')?.offsetHeight ?? 58; // nav is sticky: land below it
+      const y0 = window.scrollY, y1 = Math.max(0, t.getBoundingClientRect().top + y0 - navH - 26), dy = y1 - y0;
       const dur = Math.min(1100, 450 + Math.abs(dy) * .25), t0 = performance.now();
       cancelAnimationFrame(this._scrollRaf);
       const ease = (p: number) => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
@@ -574,43 +579,47 @@ export default class Portfolio extends Component<Props, State> {
     )))[0];
     const paused = !!this.state.paused;
     const motion = this.motion;
+    const { mobile = false, touch = false, canHover = true } = this.props;
 
     const rootVars = {
       '--bg': th.bg, '--fg': th.fg, '--muted': th.muted, '--faint': th.faint, '--sub': th.sub, '--card': th.card, '--card2': th.card2,
       '--sc1': th.sc1, '--sc2': th.sc2, '--ln': th.ln, '--ov': th.ov, '--nav': th.nav, '--acc': th.acc,
     } as CSSProperties;
 
-    const navLink: CSSProperties = { padding: '6px 10px', borderRadius: 8, color: 'var(--muted,#a3a29c)' };
+    const navLink: CSSProperties = tapTarget(touch, { padding: touch ? '0 12px' : '6px 10px', borderRadius: 8, color: 'var(--muted,#a3a29c)', whiteSpace: 'nowrap' });
     const navHover: CSSProperties = { background: 'rgba(var(--ln,255,255,255),.06)', color: 'var(--fg,#ecebe6)' };
     const ghostBtn: CSSProperties = { fontSize: 15, fontWeight: 500, color: 'var(--fg,#ecebe6)', padding: '13px 20px', borderRadius: 11, border: LINE(.14), whiteSpace: 'nowrap' };
 
     return (
-      <div style={{ ...rootVars, minHeight: '100vh', background: 'var(--bg,#0d0e10)', color: 'var(--fg,#ecebe6)', fontFamily: "'Geist',sans-serif", overflowX: 'hidden' }}>
+      <div style={{ ...rootVars, minHeight: '100vh', background: 'var(--bg,#0d0e10)', color: 'var(--fg,#ecebe6)', fontFamily: "'Geist',sans-serif", overflowX: 'clip' }}>
 
         {/* ---------- nav ---------- */}
-        <nav style={{ position: 'sticky', top: 14, zIndex: 20, maxWidth: 1160, margin: '14px auto 0', padding: '0 16px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap', padding: '10px 10px 10px 16px', borderRadius: 14, background: 'var(--nav,rgba(22,23,26,.78))', backdropFilter: 'blur(14px)', border: LINE(.08) }}>
-            <a href="#top" style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+        <nav style={{ position: 'sticky', top: mobile ? 8 : 14, zIndex: 20, maxWidth: 1160, margin: (mobile ? '8px' : '14px') + ' auto 0', padding: mobile ? '0 8px' : '0 16px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: mobile ? 8 : 20, flexWrap: 'wrap', padding: mobile ? '8px 8px 4px 12px' : '10px 10px 10px 16px', borderRadius: 14, background: 'var(--nav,rgba(22,23,26,.78))', backdropFilter: 'blur(14px)', border: LINE(.08) }}>
+            <a href="#top" style={tapTarget(touch, { display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'flex-start' })}>
               <span style={{ display: 'grid', gridTemplateColumns: 'repeat(3,6px)', gap: 2 }}>
                 {[1, 1, 1, 1, 0, 1, 1, 1, 1].map((on, j) => <span key={j} style={{ width: 6, height: 6, background: on ? '#f5c518' : undefined }} />)}
               </span>
               <span style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-.01em' }}>axel frache</span>
             </a>
-            <div style={{ display: 'flex', gap: 4, marginLeft: 'auto', flexWrap: 'wrap', fontSize: 14, color: 'var(--muted,#a3a29c)' }}>
+            {/* section links: inline on desktop, a horizontally scrolling second row on phones */}
+            <div className={mobile ? 'no-scrollbar' : undefined} style={mobile
+              ? { order: 1, flexBasis: '100%', display: 'flex', gap: 2, overflowX: 'auto', margin: '0 -8px 0 -12px', padding: '0 8px 0 4px', fontSize: 14, color: 'var(--muted,#a3a29c)', maskImage: 'linear-gradient(90deg,#000 80%,transparent)' }
+              : { display: 'flex', gap: 4, marginLeft: 'auto', flexWrap: 'wrap', fontSize: 14, color: 'var(--muted,#a3a29c)' }}>
               {[['pipeline', 'Compétences'], ['stack', 'Technologies'], ['parcours', 'Expérience'], ['homelab', 'Homelab'], ['projets', 'Projets']].map(([id, label]) => (
                 <Hov key={id} href={'#' + id} style={navLink} hover={navHover}>{label}</Hov>
               ))}
             </div>
             <Hov as="button" onClick={() => this.setState(st => ({ theme: (st.theme ?? 'dark') === 'light' ? 'dark' : 'light' }))}
-              style={{ ...UNSET, display: 'flex', alignItems: 'center', gap: 8, fontFamily: "'Silkscreen'", fontSize: 12, padding: '8px 12px', borderRadius: 9, border: LINE(.14), color: 'var(--fg,#ecebe6)', whiteSpace: 'nowrap' }} hover={HOVER_BG}>
+              style={tapTarget(touch, { ...UNSET, display: 'flex', alignItems: 'center', gap: 8, fontFamily: "'Silkscreen'", fontSize: 12, padding: '8px 12px', borderRadius: 9, border: LINE(.14), color: 'var(--fg,#ecebe6)', whiteSpace: 'nowrap', marginLeft: mobile ? 'auto' : undefined })} hover={HOVER_BG}>
               <span style={{ width: 10, height: 10, background: th.dot, ...PX_SQ }} />{th.label}
             </Hov>
-            <Hov href="#contact" style={{ fontSize: 14, fontWeight: 600, background: '#f5c518', color: '#0d0e10', padding: '8px 14px', borderRadius: 9, whiteSpace: 'nowrap' }} hover={{ background: '#ffd83d', color: '#0d0e10' }}>Contact</Hov>
+            <Hov href="#contact" style={tapTarget(touch, { fontSize: 14, fontWeight: 600, background: '#f5c518', color: '#0d0e10', padding: '8px 14px', borderRadius: 9, whiteSpace: 'nowrap' })} hover={{ background: '#ffd83d', color: '#0d0e10' }}>Contact</Hov>
           </div>
         </nav>
 
         {/* ---------- hero ---------- */}
-        <header id="top" style={{ position: 'relative', ...WRAP, padding: '48px 24px 48px', boxSizing: 'border-box', minHeight: 'calc(100svh - 72px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,460px),1fr))', gap: 16, alignItems: 'center', alignContent: 'center' }}>
+        <header id="top" style={{ position: 'relative', ...WRAP, padding: mobile ? '32px 24px 24px' : '48px 24px 48px', boxSizing: 'border-box', minHeight: 'calc(100svh - 72px)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,460px),1fr))', gap: 16, alignItems: 'center', alignContent: 'center' }}>
           <div style={{ position: 'absolute', right: '-10%', top: 0, width: '70%', height: '100%', background: 'radial-gradient(closest-side,rgba(245,197,24,.13),transparent)', pointerEvents: 'none' }} />
           <div style={{ ...COL(28), position: 'relative' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontFamily: "'Geist Mono'", fontSize: 13, color: 'var(--muted,#a3a29c)' }}>
@@ -640,15 +649,15 @@ export default class Portfolio extends Component<Props, State> {
         <Pipeline ink={ink} motion={motion} autoTour={this.props.autoTour ?? true} />
 
         {/* ---------- 02 stack ---------- */}
-        <section id="stack" style={{ ...WRAP, padding: '72px 24px' }}>
-          <SectionHead n="02 / stack" title="Ma stack." mb={28} lead="Le train tourne en boucle. Mets-le en pause, survole ou clique sur une caisse, ou sur la locomotive." />
+        <section id="stack" style={{ ...WRAP, padding: sectionPad(mobile) }}>
+          <SectionHead n="02 / stack" title="Ma stack." mb={28} lead={canHover ? 'Le train tourne en boucle. Mets-le en pause, survole ou clique sur une caisse, ou sur la locomotive.' : 'Le train tourne en boucle. Mets-le en pause, ou touche une caisse ou la locomotive.'} />
           <div ref={this.stackRef} data-scene style={SCENE_BOX}>
             {this.buildStackScene()}
             <div style={{ position: 'absolute', left: 16, top: 16, right: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', pointerEvents: 'none' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: "'Silkscreen'", fontSize: 12, color: 'var(--sub,#c9c8c2)', padding: '7px 11px', borderRadius: 8, background: 'rgba(var(--ov,13,14,16),.72)', backdropFilter: 'blur(6px)', whiteSpace: 'nowrap' }}>
                 <span style={{ width: 8, height: 8, background: paused ? '#f5c518' : '#5fd068' }} />{paused ? 'à quai' : 'en circulation'}
               </span>
-              <Hov as="button" onClick={() => this.setState(st => ({ paused: !st.paused }))} style={{ ...UNSET, pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 10, fontFamily: "'Silkscreen'", fontSize: 13, padding: '9px 14px', borderRadius: 10, background: '#f5c518', color: '#0d0e10', boxShadow: 'inset 0 -3px 0 #c99a00', whiteSpace: 'nowrap' }} hover={{ background: '#ffd83d' }}>
+              <Hov as="button" onClick={() => this.setState(st => ({ paused: !st.paused }))} style={tapTarget(touch, { ...UNSET, pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 10, fontFamily: "'Silkscreen'", fontSize: 13, padding: '9px 14px', borderRadius: 10, background: '#f5c518', color: '#0d0e10', boxShadow: 'inset 0 -3px 0 #c99a00', whiteSpace: 'nowrap' })} hover={{ background: '#ffd83d' }}>
                 {paused ? '▶ repartir' : '❚❚ pause'}
               </Hov>
             </div>
@@ -656,21 +665,21 @@ export default class Portfolio extends Component<Props, State> {
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: 14, marginTop: 14 }}>
             <div style={{ ...COL(2), padding: 10, borderRadius: 16, border: LINE(.08), background: 'var(--card,#141518)' }}>
               {INVENTORY.map((c, ci) => (
-                <Hov as="div" key={c.k} onMouseEnter={() => this.catIn(ci)} onMouseLeave={() => this.catOut(ci)} style={{ display: 'grid', gridTemplateColumns: '12px 64px minmax(0,1fr) auto', alignItems: 'center', gap: 12, padding: '10px 12px', borderRadius: 10 }} hover={{ background: 'rgba(var(--ln,255,255,255),.04)' }}>
+                <Hov as="div" key={c.k} onMouseEnter={() => this.catIn(ci)} onMouseLeave={() => this.catOut(ci)} style={{ display: 'grid', gridTemplateColumns: mobile ? '12px minmax(0,1fr) auto' : '12px 64px minmax(0,1fr) auto', alignItems: 'center', gap: mobile ? '10px 12px' : 12, padding: '10px 12px', borderRadius: 10 }} hover={{ background: 'rgba(var(--ln,255,255,255),.04)' }}>
                   <span style={{ width: 12, height: 12, background: c.color, ...PX_SQ }} />
                   <span style={{ fontSize: 15, fontWeight: 600 }}>{c.name}</span>
-                  <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
+                  <div style={{ display: 'flex', gap: touch ? 6 : 5, flexWrap: 'wrap', ...(mobile ? { gridColumn: '1 / -1', gridRow: 2 } : {}) }}>
                     {c.items.map(([ab, n]) => {
-                      const on = ab === selK;
+                      const on = ab === selK, size = touch ? TAP : 30;
                       return (
-                        <Hov as="button" key={ab} title={n} onClick={() => this.bump(ab)} onMouseEnter={() => this.hovIn(ab)} onMouseLeave={() => this.hovOut(ab)}
-                          style={{ ...UNSET, width: 30, height: 30, display: 'grid', placeItems: 'center', borderRadius: 5, background: on ? c.color : 'rgba(var(--ln,255,255,255),.06)', transition: 'background .15s' }} hover={{ background: 'rgba(var(--ln,255,255,255),.14)' }}>
+                        <Hov as="button" key={ab} title={n} aria-label={n} onClick={() => this.bump(ab)} onMouseEnter={() => this.hovIn(ab)} onMouseLeave={() => this.hovOut(ab)}
+                          style={{ ...UNSET, width: size, height: size, display: 'grid', placeItems: 'center', borderRadius: 5, background: on ? c.color : 'rgba(var(--ln,255,255,255),.06)', transition: 'background .15s' }} hover={{ background: 'rgba(var(--ln,255,255,255),.14)' }}>
                           <span style={icon('url(' + logoUrl(ab, on ? '0d0e10' : ink) + ')', 16)} />
                         </Hov>
                       );
                     })}
                   </div>
-                  <span style={{ fontFamily: "'Geist Mono'", fontSize: 12, color: 'var(--faint,#6f6e69)', whiteSpace: 'nowrap' }}>{c.items.length} caisses</span>
+                  <span style={{ fontFamily: "'Geist Mono'", fontSize: 12, color: 'var(--faint,#6f6e69)', whiteSpace: 'nowrap', ...(mobile ? { gridColumn: 3, gridRow: 1 } : {}) }}>{c.items.length} caisses</span>
                 </Hov>
               ))}
             </div>
@@ -697,12 +706,12 @@ export default class Portfolio extends Component<Props, State> {
         <Parcours />
 
         {/* ---------- 04 homelab ---------- */}
-        <section id="homelab" style={{ ...WRAP, padding: '72px 24px' }}>
-          <div style={{ ...HEAD_ROW, marginBottom: 28 }}>
+        <section id="homelab" style={{ ...WRAP, padding: sectionPad(mobile) }}>
+          <div style={{ ...HEAD_ROW, marginBottom: mobile ? 24 : 28 }}>
             <div style={COL(14)}>
               <span style={EYEBROW}>04 / homelab</span>
               <h2 style={H2}>Firelink, mon homelab.</h2>
-              <p style={{ ...LEAD, maxWidth: 520, textWrap: 'pretty' }}>Orchestration de conteneurs, services virtualisés et déploiement continu, réunis dans une seule archi à la maison. Clique sur les baies, le dépôt GitOps ou le panneau.</p>
+              <p style={{ ...LEAD, maxWidth: 520, textWrap: 'pretty' }}>Orchestration de conteneurs, services virtualisés et déploiement continu, réunis dans une seule archi à la maison. {canHover ? 'Clique sur' : 'Touche'} les baies, le dépôt GitOps ou le panneau.</p>
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
               {['#kubernetes', '#gitops', '#proxmox', '#observabilité'].map(t => <span key={t} style={{ ...TAG, padding: '4px 9px' }}>{t}</span>)}
@@ -716,7 +725,7 @@ export default class Portfolio extends Component<Props, State> {
               {LAB.map(it => {
                 const on = this.state.labHov === it.id;
                 return (
-                  <div key={it.id} onMouseEnter={() => this.hlZone(it.id)} onMouseLeave={() => this.hlZone(null)} style={{ display: 'flex', gap: 12, padding: 16, borderRadius: 14, border: '1px solid ' + (on ? it.color : 'rgba(var(--ln,255,255,255),.08)'), background: on ? 'rgba(var(--ln,255,255,255),.06)' : 'var(--card,#141518)', cursor: 'default', transition: 'background .15s,border-color .15s' }}>
+                  <div key={it.id} onMouseEnter={canHover ? () => this.hlZone(it.id) : undefined} onMouseLeave={canHover ? () => this.hlZone(null) : undefined} style={{ display: 'flex', gap: 12, padding: 16, borderRadius: 14, border: '1px solid ' + (on ? it.color : 'rgba(var(--ln,255,255,255),.08)'), background: on ? 'rgba(var(--ln,255,255,255),.06)' : 'var(--card,#141518)', cursor: 'default', transition: 'background .15s,border-color .15s' }}>
                     <span style={{ width: 10, height: 10, marginTop: 6, flex: 'none', background: it.color, ...PX_SQ }} />
                     <div style={{ ...COL(4), minWidth: 0 }}>
                       <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-.01em' }}>{it.t}</span>

@@ -1,7 +1,8 @@
 import { memo } from 'react';
 import { TRACKS } from '../data.ts';
-import { CARD, COL, PX_SQ, TAG, WRAP } from '../styles.ts';
+import { CARD, COL, PX_SQ, TAG, WRAP, sectionPad } from '../styles.ts';
 import { SectionHead } from '../SectionHead.tsx';
+import { MOBILE, useMedia } from '../media.ts';
 
 function progress() {
   const start = +new Date('2024-09-01'), end = +new Date('2027-09-01');
@@ -16,8 +17,9 @@ function progress() {
 /** 03 / parcours (static). */
 export const Parcours = memo(function Parcours() {
   const prog = progress();
+  const mobile = useMedia(MOBILE);
   return (
-    <section id="parcours" style={{ ...WRAP, padding: '72px 24px' }}>
+    <section id="parcours" style={{ ...WRAP, padding: sectionPad(mobile) }}>
       <SectionHead n="03 / parcours" title="Expérience et formation." mb={40}>
         <div style={{ ...COL(8), minWidth: 260, flex: '0 1 360px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontFamily: "'Geist Mono'", fontSize: 12, color: 'var(--muted,#a3a29c)' }}><span>diplôme d'ingénieur</span><span>{prog.label}</span></div>

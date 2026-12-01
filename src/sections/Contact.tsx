@@ -1,14 +1,16 @@
 import { memo, type CSSProperties } from 'react';
 import { Hov } from '../Hov.tsx';
 import { COL, WRAP } from '../styles.ts';
+import { MOBILE, useMedia } from '../media.ts';
 
 const OUTLINE: CSSProperties = { fontSize: 15, fontWeight: 600, color: '#0d0e10', padding: '12px 19px', borderRadius: 11, border: '1.5px solid #0d0e10', whiteSpace: 'nowrap' };
 const OUTLINE_HOVER: CSSProperties = { background: 'rgba(var(--ov,13,14,16),.08)', color: '#0d0e10' };
 
 /** 06 / contact + footer (static). */
 export const Contact = memo(function Contact() {
+  const mobile = useMedia(MOBILE);
   return (
-    <section id="contact" style={{ ...WRAP, padding: '48px 24px 32px' }}>
+    <section id="contact" style={{ ...WRAP, padding: mobile ? '32px 24px 24px' : '48px 24px 32px' }}>
       <div style={{ position: 'relative', borderRadius: 24, overflow: 'hidden', background: '#f5c518', color: '#0d0e10', padding: 'clamp(32px,6vw,72px)' }}>
         <div style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '45%', backgroundImage: 'radial-gradient(#0d0e10 1.6px,transparent 1.8px)', backgroundSize: '14px 14px', opacity: .18, pointerEvents: 'none' }} />
         <div style={{ position: 'relative', ...COL(28) }}>

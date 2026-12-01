@@ -2,7 +2,8 @@ import { memo, useState } from 'react';
 import { Hov } from '../Hov.tsx';
 import { PMAX, PROJECTS, PTECH, PTYPES, type Project } from '../data.ts';
 import { hash, rng, shade } from '../util.ts';
-import { CARD, COL, HOVER_BG, LINE, TAG, UNSET, WRAP, icon } from '../styles.ts';
+import { CARD, COL, HOVER_BG, LINE, TAG, UNSET, WRAP, icon, sectionPad, tapTarget } from '../styles.ts';
+import { MOBILE, TOUCH, useMedia } from '../media.ts';
 import { SectionHead } from '../SectionHead.tsx';
 
 function pixelArt(p: Project) {
@@ -26,11 +27,12 @@ export const Projects = memo(function Projects() {
   const [filter, setFilter] = useState('Tous');
   const [tech, setTech] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  const mobile = useMedia(MOBILE), touch = useMedia(TOUCH);
   const q = query.trim().toLowerCase();
   const matched = PROJECTS.filter(p => (filter === 'Tous' || p.type === filter) && (!tech || p.tags.includes(tech)) && (!q || (p.name + ' ' + p.desc + ' ' + p.tags.join(' ') + ' ' + p.role).toLowerCase().includes(q)));
 
   return (
-    <section id="projets" style={{ ...WRAP, padding: '72px 24px' }}>
+    <section id="projets" style={{ ...WRAP, padding: sectionPad(mobile) }}>
       <SectionHead n="05 / projets" title="Projets." mb={24}>
         <label style={{ display: 'flex', alignItems: 'center', gap: 10, flex: '0 1 340px', minWidth: 240, padding: '0 14px', height: 44, borderRadius: 12, background: 'var(--card,#141518)', border: LINE(.12), cursor: 'text' }}>
           <span style={{ position: 'relative', width: 14, height: 14, flex: 'none' }}>
@@ -43,14 +45,14 @@ export const Projects = memo(function Projects() {
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', marginBottom: 20 }}>
         <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap', padding: 4, borderRadius: 12, background: 'var(--card,#141518)', border: LINE(.08) }}>
           {PTYPES.map(f => (
-            <button key={f} onClick={() => setFilter(f)} style={{ ...UNSET, fontSize: 14, fontWeight: 500, padding: '7px 12px', borderRadius: 8, background: f === filter ? 'var(--fg,#ecebe6)' : 'transparent', color: f === filter ? 'var(--bg,#0d0e10)' : 'var(--muted,#a3a29c)' }}>{f}</button>
+            <button key={f} onClick={() => setFilter(f)} style={tapTarget(touch, { ...UNSET, fontSize: 14, fontWeight: 500, padding: '7px 12px', borderRadius: 8, background: f === filter ? 'var(--fg,#ecebe6)' : 'transparent', color: f === filter ? 'var(--bg,#0d0e10)' : 'var(--muted,#a3a29c)' })}>{f}</button>
           ))}
         </div>
         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {PTECH.map(t => {
             const on = t === tech;
             return (
-              <Hov as="button" key={t} onClick={() => setTech(on ? null : t)} style={{ ...UNSET, fontFamily: "'Geist Mono'", fontSize: 13, padding: '6px 11px', borderRadius: 8, border: '1px solid ' + (on ? '#f5c518' : 'rgba(var(--ln,255,255,255),.12)'), background: on ? 'rgba(245,197,24,.14)' : 'transparent', color: on ? 'var(--acc,#f5c518)' : 'var(--muted,#a3a29c)' }} hover={{ borderColor: 'rgba(245,197,24,.6)' }}>{t}</Hov>
+              <Hov as="button" key={t} onClick={() => setTech(on ? null : t)} style={tapTarget(touch, { ...UNSET, fontFamily: "'Geist Mono'", fontSize: 13, padding: '6px 11px', borderRadius: 8, border: '1px solid ' + (on ? '#f5c518' : 'rgba(var(--ln,255,255,255),.12)'), background: on ? 'rgba(245,197,24,.14)' : 'transparent', color: on ? 'var(--acc,#f5c518)' : 'var(--muted,#a3a29c)' })} hover={{ borderColor: 'rgba(245,197,24,.6)' }}>{t}</Hov>
             );
           })}
         </div>
@@ -64,18 +66,18 @@ export const Projects = memo(function Projects() {
             </div>
             <div style={{ padding: '20px 22px 22px', ...COL(10), flex: 1 }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-                <Hov href={p.url} target="_blank" rel="noopener" style={{ fontSize: 22, fontWeight: 600, letterSpacing: '-.03em', color: 'var(--fg,#ecebe6)' }} hover={{ color: 'var(--acc,#f5c518)' }}>{p.name}</Hov>
+                <Hov href={p.url} target="_blank" rel="noopener" style={tapTarget(touch, { fontSize: 22, fontWeight: 600, letterSpacing: '-.03em', color: 'var(--fg,#ecebe6)', justifyContent: 'flex-start' })} hover={{ color: 'var(--acc,#f5c518)' }}>{p.name}</Hov>
               </div>
               <p style={{ margin: 0, fontSize: 15, lineHeight: 1.55, color: 'var(--muted,#a3a29c)', textWrap: 'pretty', flex: 1 }}>{p.desc}</p>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 4 }}>
                 {p.tags.map(tg => <span key={tg} style={TAG}>{tg}</span>)}
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8, paddingTop: 14, borderTop: LINE(.07) }}>
-                <Hov href={p.url} target="_blank" rel="noopener" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, padding: '7px 12px', borderRadius: 9, border: LINE(.14), color: 'var(--fg,#ecebe6)' }} hover={{ ...HOVER_BG, color: 'var(--fg,#ecebe6)' }}>
+                <Hov href={p.url} target="_blank" rel="noopener" style={tapTarget(touch, { display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, padding: '7px 12px', borderRadius: 9, border: LINE(.14), color: 'var(--fg,#ecebe6)' })} hover={{ ...HOVER_BG, color: 'var(--fg,#ecebe6)' }}>
                   {p.url.includes('github.com') ? 'GitHub' : 'Article'} <span style={{ fontFamily: "'Silkscreen'", fontSize: 12 }}>↗</span>
                 </Hov>
                 {p.live && (
-                  <Hov href={p.live} target="_blank" rel="noopener" style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, padding: '7px 12px', borderRadius: 9, background: '#f5c518', color: '#0d0e10', boxShadow: 'inset 0 -2px 0 #c99a00' }} hover={{ background: '#ffd83d', color: '#0d0e10' }}>
+                  <Hov href={p.live} target="_blank" rel="noopener" style={tapTarget(touch, { display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, padding: '7px 12px', borderRadius: 9, background: '#f5c518', color: '#0d0e10', boxShadow: 'inset 0 -2px 0 #c99a00' })} hover={{ background: '#ffd83d', color: '#0d0e10' }}>
                     <span style={{ width: 7, height: 7, background: '#0d0e10' }} />{p.liveLabel} <span style={{ fontFamily: "'Silkscreen'", fontSize: 12 }}>↗</span>
                   </Hov>
                 )}
@@ -87,7 +89,7 @@ export const Projects = memo(function Projects() {
       {matched.length === 0 && (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '48px 24px', borderRadius: 20, border: '1px dashed rgba(var(--ln,255,255,255),.14)', textAlign: 'center' }}>
           <span style={{ fontFamily: "'Silkscreen'", fontSize: 14, color: 'var(--muted,#a3a29c)' }}>404 · projet introuvable</span>
-          <Hov as="button" onClick={() => { setFilter('Tous'); setTech(null); setQuery(''); }} style={{ ...UNSET, fontSize: 14, fontWeight: 500, padding: '8px 14px', borderRadius: 9, border: LINE(.14) }} hover={HOVER_BG}>Réinitialiser les filtres</Hov>
+          <Hov as="button" onClick={() => { setFilter('Tous'); setTech(null); setQuery(''); }} style={tapTarget(touch, { ...UNSET, fontSize: 14, fontWeight: 500, padding: '8px 14px', borderRadius: 9, border: LINE(.14) })} hover={HOVER_BG}>Réinitialiser les filtres</Hov>
         </div>
       )}
       <Hov href="https://github.com/axelfrache?tab=repositories" target="_blank" rel="noopener" style={{ position: 'relative', overflow: 'hidden', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 20, flexWrap: 'wrap', marginTop: 20, padding: '28px 28px 28px 32px', borderRadius: 20, background: 'var(--card,#141518)', border: LINE(.1), color: 'var(--fg,#ecebe6)' }} hover={{ borderColor: 'rgba(245,197,24,.6)', color: 'var(--fg,#ecebe6)' }}>

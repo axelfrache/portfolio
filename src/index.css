@@ -1,7 +1,10 @@
 html{scroll-padding-top:84px}
+@media (max-width:640px){html{scroll-padding-top:128px}}
 body{margin:0;background:#0d0e10}
 a{color:#ecebe6;text-decoration:none}
-a:hover{color:#f5c518}
+@media (hover:hover){a:hover{color:#f5c518}}
+.no-scrollbar{scrollbar-width:none}
+.no-scrollbar::-webkit-scrollbar{display:none}
 /* offscreen: pause CSS animations, and skip rendering 3D scenes altogether (see offscreen.ts) */
 [data-offscreen],[data-offscreen] *{animation-play-state:paused!important}
 [data-offscreen][data-scene]>:first-child{content-visibility:hidden}
