@@ -1,7 +1,7 @@
 html{scroll-padding-top:84px}
 @media (max-width:640px){html{scroll-padding-top:128px}}
 body{margin:0;background:#0d0e10}
-a{color:#ecebe6;text-decoration:none}
+a{color:var(--fg,#ecebe6);text-decoration:none}
 @media (hover:hover){a:hover{color:#f5c518}}
 .no-scrollbar{scrollbar-width:none}
 .no-scrollbar::-webkit-scrollbar{display:none}
