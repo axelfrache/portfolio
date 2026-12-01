@@ -72,12 +72,12 @@ export interface Project {
 }
 
 export const PROJECTS: Project[] = [
-  { name: 'Meowsik', type: 'oss', color: '#ff6a2b', url: GH, tags: ['Microservices', 'Kubernetes', 'FluxCD'] },
+  { name: 'Meowsik', type: 'oss', color: '#ff6a2b', url: 'https://github.com/DO-2K24-27/meowsik', tags: ['Microservices', 'Kubernetes', 'FluxCD'] },
   { name: 'Questify', type: 'personal', color: '#9b6cf0', url: 'https://github.com/axelfrache/questify', live: 'https://getquestify.com', liveLabel: 'getquestify.com', tags: ['Microservices', 'OpenTelemetry', 'FluxCD'] },
   { name: 'Paper', type: 'personal', color: '#4f86f0', url: 'https://github.com/axelfrache/paper', live: 'https://paper.getquestify.com', liveLabel: 'paper.getquestify.com', tags: ['Go', 'React', 'Postgres', 'S3'] },
-  { name: 'MuViCo', type: 'oss', color: '#2bc4b1', url: GH, live: 'https://muvico.live', liveLabel: 'muvico.live', tags: ['Kubernetes', 'FluxCD'] },
+  { name: 'MuViCo', type: 'oss', color: '#2bc4b1', url: 'https://github.com/MuViCo/MuViCo', live: 'https://muvico.live', liveLabel: 'muvico.live', tags: ['Kubernetes', 'FluxCD'] },
   { name: 'db9s', type: 'oss', color: '#8a93a6', url: 'https://github.com/axelfrache/db9s', tags: ['Rust', 'TUI'] },
-  { name: 'ratatui-snake', type: 'oss', color: '#5fd068', url: 'https://blog.axelfrache.com/learning-ratatui-by-building-and-publishing-a-snake-in-rust/', tags: ['Rust', 'Ratatui'] },
+  { name: 'ratatui-snake', type: 'oss', color: '#5fd068', url: 'https://github.com/axelfrache/ratatui-snake', live: 'https://blog.axelfrache.com/learning-ratatui-by-building-and-publishing-a-snake-in-rust/', liveLabel: 'blog.axelfrache.com', tags: ['Rust', 'Ratatui'] },
   { name: 'SaveSync', type: 'school', color: '#f5c518', url: GH, tags: ['Java', 'Client/Server'] },
 ];
 export const PTYPES: ('all' | ProjectType)[] = ['all', 'oss', 'personal', 'school'];
