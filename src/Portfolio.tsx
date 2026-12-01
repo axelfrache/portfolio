@@ -1,6 +1,7 @@
 import { Component, createElement as h, type CSSProperties, type ReactNode } from 'react';
 import { Hov } from './Hov.tsx';
-import { DARK, INVENTORY, LAB, LIGHT, PROJECTS, STAGES, logoUrl, iconUrl, type LabId } from './data.ts';
+import { DARK, INVENTORY, LAB, LIGHT, PROJECTS, STAGES, STUDIES, logoUrl, iconUrl, type LabId } from './data.ts';
+import { DICTIONARIES, type Locale, type Messages } from './i18n/context.ts';
 import { ease2, shade } from './util.ts';
 import { COL, EYEBROW, H2, HEAD_ROW, HOVER_BG, LEAD, LINE, PX_SQ, SCENE_BOX, TAG, TAP, UNSET, WRAP, icon, sectionPad, tapTarget } from './styles.ts';
 import { SectionHead } from './SectionHead.tsx';
@@ -50,6 +51,8 @@ interface Props {
   motion?: boolean; autoTour?: boolean;
   /** phone layout / finger input / real hover (see media.ts) */
   mobile?: boolean; touch?: boolean; canHover?: boolean;
+  /** current language (see src/i18n) */
+  t?: Messages; locale?: Locale; setLocale?: (l: Locale) => void;
 }
 interface State {
   scale: number; sScale?: number; lScale?: number;
@@ -65,6 +68,7 @@ export default class Portfolio extends Component<Props, State> {
   state: State = { scale: 1, hov: null };
 
   get motion() { return this.props.motion ?? true; }
+  get t() { return this.props.t ?? DICTIONARIES.en; }
 
   _n: Record<string, El> = {};
   _tparts: TruckPart[] = [];
@@ -133,6 +137,7 @@ export default class Portfolio extends Component<Props, State> {
     this.syncBody();
     this._train?.setScale(this.state.sScale ?? 1);
     this._train?.setTheme(this.theme().ln);
+    this._train?.setLabels(this.t.stack.train);
   }
   componentWillUnmount() {
     if (this._anchor) document.removeEventListener('click', this._anchor);
@@ -278,7 +283,8 @@ export default class Portfolio extends Component<Props, State> {
     set(R.barmL, 'transform', 'rotateY(' + bL + 'deg)');
     const cx = pb.x + 7, cy = pb.y + 11, k2 = 1 - pb.z / 50;
     set(R.bshadow, 'transform', 'translate3d(' + (cx - 13) + 'px,' + (cy - 13) + 'px,24.6px) scale(' + k2 + ')');
-    const bubble: [string, number] | null = t >= .05 && t < 1.0 ? ['vas-y !', .05] : t >= 3.0 && t < 3.9 ? ['tac tac', 3.0] : t >= 7.55 && t < 8.5 ? ['go prod !', 7.55] : null;
+    const say = this.t.hero.bubbles;
+    const bubble: [string, number] | null = t >= .05 && t < 1.0 ? [say[0], .05] : t >= 3.0 && t < 3.9 ? [say[1], 3.0] : t >= 7.55 && t < 8.5 ? [say[2], 7.55] : null;
     const bb = R.bbubble;
     if (bubble) {
       if (bb.textContent !== bubble[0]) bb.textContent = bubble[0];
@@ -415,6 +421,7 @@ export default class Portfolio extends Component<Props, State> {
         .then(({ TrainScene }) => TrainScene.create(el, {
           motion: this.motion,
           ln: this.theme().ln,
+          labels: this.t.stack.train,
           onEnter: ab => this.hovIn(ab),
           onLeave: ab => this.hovOut(ab),
           onPick: ab => this.bump(ab),
@@ -574,8 +581,9 @@ export default class Portfolio extends Component<Props, State> {
     const th = this.theme();
     const ink = th.label === 'dark' ? '1d1b18' : 'ecebe6';
     const selK = this.state.hov || this.state.sel || 'K8';
-    const selected = INVENTORY.flatMap((c, ci) => c.items.filter(([ab]) => ab === selK).map(([ab, n, ctx, proj]) => (
-      { n, ctx, proj, color: c.color, css: 'url(' + logoUrl(ab) + ')', where: 'wagon ' + c.k + ' · ' + STAGES[ci].t.toLowerCase() }
+    const T = this.t;
+    const selected = INVENTORY.flatMap((c, ci) => c.items.filter(([ab]) => ab === selK).map(([ab, n, proj]) => (
+      { n, ctx: T.stack.ctx[ab], proj: proj.map(p => (p === STUDIES ? T.stack.studies : p)), color: c.color, css: 'url(' + logoUrl(ab) + ')', where: T.stack.wagon(c.k, T.pipeline.stages[STAGES[ci].k].t) }
     )))[0];
     const paused = !!this.state.paused;
     const motion = this.motion;
@@ -590,6 +598,29 @@ export default class Portfolio extends Component<Props, State> {
     const navHover: CSSProperties = { background: 'rgba(var(--ln,255,255,255),.06)', color: 'var(--fg,#ecebe6)' };
     const ghostBtn: CSSProperties = { fontSize: 15, fontWeight: 500, color: 'var(--fg,#ecebe6)', padding: '13px 20px', borderRadius: 11, border: LINE(.14), whiteSpace: 'nowrap' };
 
+    const navLinks = (
+      <div className={mobile ? 'no-scrollbar' : undefined} style={mobile
+        ? { flex: 1, minWidth: 0, display: 'flex', gap: 2, overflowX: 'auto', marginLeft: -12, paddingLeft: 4, fontSize: 14, color: 'var(--muted,#a3a29c)', maskImage: 'linear-gradient(90deg,#000 75%,transparent)' }
+        : { display: 'flex', gap: 4, marginLeft: 'auto', flexWrap: 'wrap', fontSize: 14, color: 'var(--muted,#a3a29c)' }}>
+        {(['pipeline', 'stack', 'parcours', 'homelab', 'projets'] as const).map(id => (
+          <Hov key={id} href={'#' + id} style={navLink} hover={navHover}>{T.nav.links[id]}</Hov>
+        ))}
+      </div>
+    );
+    // language: a two-option segmented control (both choices visible, one tap)
+    const langSwitch = (
+      <div role="group" aria-label={T.nav.language} style={{ flex: 'none', display: 'flex', padding: touch ? 0 : 2, gap: touch ? 0 : 2, borderRadius: 9, border: LINE(.14) }}>
+        {(['en', 'fr'] as const).map(l => {
+          const on = l === (this.props.locale ?? 'en');
+          return (
+            <Hov as="button" key={l} lang={l} title={l === 'en' ? 'English' : 'Français'} aria-pressed={on} onClick={() => this.props.setLocale?.(l)}
+              style={tapTarget(touch, { ...UNSET, fontFamily: "'Silkscreen'", fontSize: 12, padding: touch ? '0 10px' : '6px 9px', minWidth: touch ? TAP : undefined, borderRadius: touch ? 8 : 7, background: on ? 'var(--fg,#ecebe6)' : 'transparent', color: on ? 'var(--bg,#0d0e10)' : 'var(--muted,#a3a29c)' })}
+              hover={on ? {} : { color: 'var(--fg,#ecebe6)' }}>{l}</Hov>
+          );
+        })}
+      </div>
+    );
+
     return (
       <div style={{ ...rootVars, minHeight: '100vh', background: 'var(--bg,#0d0e10)', color: 'var(--fg,#ecebe6)', fontFamily: "'Geist',sans-serif", overflowX: 'clip' }}>
 
@@ -602,19 +633,15 @@ export default class Portfolio extends Component<Props, State> {
               </span>
               <span style={{ fontWeight: 600, fontSize: 15, letterSpacing: '-.01em' }}>axel frache</span>
             </a>
-            {/* section links: inline on desktop, a horizontally scrolling second row on phones */}
-            <div className={mobile ? 'no-scrollbar' : undefined} style={mobile
-              ? { order: 1, flexBasis: '100%', display: 'flex', gap: 2, overflowX: 'auto', margin: '0 -8px 0 -12px', padding: '0 8px 0 4px', fontSize: 14, color: 'var(--muted,#a3a29c)', maskImage: 'linear-gradient(90deg,#000 80%,transparent)' }
-              : { display: 'flex', gap: 4, marginLeft: 'auto', flexWrap: 'wrap', fontSize: 14, color: 'var(--muted,#a3a29c)' }}>
-              {[['pipeline', 'Compétences'], ['stack', 'Technologies'], ['parcours', 'Expérience'], ['homelab', 'Homelab'], ['projets', 'Projets']].map(([id, label]) => (
-                <Hov key={id} href={'#' + id} style={navLink} hover={navHover}>{label}</Hov>
-              ))}
-            </div>
-            <Hov as="button" onClick={() => this.setState(st => ({ theme: (st.theme ?? 'dark') === 'light' ? 'dark' : 'light' }))}
-              style={tapTarget(touch, { ...UNSET, display: 'flex', alignItems: 'center', gap: 8, fontFamily: "'Silkscreen'", fontSize: 12, padding: '8px 12px', borderRadius: 9, border: LINE(.14), color: 'var(--fg,#ecebe6)', whiteSpace: 'nowrap', marginLeft: mobile ? 'auto' : undefined })} hover={HOVER_BG}>
-              <span style={{ width: 10, height: 10, background: th.dot, ...PX_SQ }} />{th.label}
+            {/* phones: second row = scrolling section links + language switch; desktop: inline */}
+            {mobile
+              ? <div style={{ order: 1, flexBasis: '100%', minWidth: 0, display: 'flex', alignItems: 'center', gap: 6, paddingBottom: 4 }}>{navLinks}{langSwitch}</div>
+              : <>{navLinks}{langSwitch}</>}
+            <Hov as="button" aria-label={T.nav.theme + ' : ' + th.label} onClick={() => this.setState(st => ({ theme: (st.theme ?? 'dark') === 'light' ? 'dark' : 'light' }))}
+              style={tapTarget(touch, { ...UNSET, display: 'flex', alignItems: 'center', gap: 8, fontFamily: "'Silkscreen'", fontSize: 12, padding: mobile ? '8px 14px' : '8px 12px', borderRadius: 9, border: LINE(.14), color: 'var(--fg,#ecebe6)', whiteSpace: 'nowrap', marginLeft: mobile ? 'auto' : undefined })} hover={HOVER_BG}>
+              <span style={{ width: 10, height: 10, background: th.dot, ...PX_SQ }} />{!mobile && th.label}
             </Hov>
-            <Hov href="#contact" style={tapTarget(touch, { fontSize: 14, fontWeight: 600, background: '#f5c518', color: '#0d0e10', padding: '8px 14px', borderRadius: 9, whiteSpace: 'nowrap' })} hover={{ background: '#ffd83d', color: '#0d0e10' }}>Contact</Hov>
+            <Hov href="#contact" style={tapTarget(touch, { fontSize: 14, fontWeight: 600, background: '#f5c518', color: '#0d0e10', padding: '8px 14px', borderRadius: 9, whiteSpace: 'nowrap' })} hover={{ background: '#ffd83d', color: '#0d0e10' }}>{T.nav.contact}</Hov>
           </div>
         </nav>
 
@@ -624,7 +651,7 @@ export default class Portfolio extends Component<Props, State> {
           <div style={{ ...COL(28), position: 'relative' }}>
             <span style={{ display: 'flex', alignItems: 'center', gap: 10, fontFamily: "'Geist Mono'", fontSize: 13, color: 'var(--muted,#a3a29c)' }}>
               <span style={{ width: 8, height: 8, background: '#5fd068', boxShadow: '0 0 12px #5fd068' }} />
-              Montpellier · en alternance
+              {T.hero.location}
             </span>
             <div style={COL(18)}>
               <h1 style={{ margin: 0, display: 'flex', alignItems: 'flex-end', gap: '.12em', flexWrap: 'wrap', fontWeight: 600, fontSize: 'clamp(46px,6vw,84px)', lineHeight: .95, letterSpacing: '-.05em' }}>
@@ -634,9 +661,9 @@ export default class Portfolio extends Component<Props, State> {
                 <span style={{ width: 28, height: 3, background: '#f5c518', flex: 'none' }} />software engineer / devops
               </span>
             </div>
-            <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, maxWidth: 520, color: 'var(--muted,#a3a29c)', textWrap: 'pretty' }}>Élève ingénieur à Polytech Montpellier, en alternance chez MARCO par Agysoft. Je conçois des applications en microservices et l'infrastructure qui les fait tourner : CI/CD, Kubernetes en GitOps et observabilité, du poste de dev jusqu'à la production.</p>
+            <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, maxWidth: 520, color: 'var(--muted,#a3a29c)', textWrap: 'pretty' }}>{T.hero.intro}</p>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <Hov href="#projets" style={{ fontSize: 15, fontWeight: 600, background: 'var(--fg,#ecebe6)', color: 'var(--bg,#0d0e10)', padding: '13px 20px', borderRadius: 11, whiteSpace: 'nowrap', display: 'flex', gap: 10, alignItems: 'center' }} hover={{ background: '#ffffff', color: '#0d0e10' }}>Voir les projets <span style={{ fontFamily: "'Silkscreen'" }}>→</span></Hov>
+              <Hov href="#projets" style={{ fontSize: 15, fontWeight: 600, background: 'var(--fg,#ecebe6)', color: 'var(--bg,#0d0e10)', padding: '13px 20px', borderRadius: 11, whiteSpace: 'nowrap', display: 'flex', gap: 10, alignItems: 'center' }} hover={{ background: '#ffffff', color: '#0d0e10' }}>{T.hero.cta} <span style={{ fontFamily: "'Silkscreen'" }}>→</span></Hov>
               <Hov href="https://github.com/axelfrache" style={ghostBtn} hover={HOVER_BG}>GitHub ↗</Hov>
             </div>
           </div>
@@ -650,15 +677,15 @@ export default class Portfolio extends Component<Props, State> {
 
         {/* ---------- 02 stack ---------- */}
         <section id="stack" style={{ ...WRAP, padding: sectionPad(mobile) }}>
-          <SectionHead n="02 / stack" title="Ma stack." mb={28} lead={canHover ? 'Le train tourne en boucle. Mets-le en pause, survole ou clique sur une caisse, ou sur la locomotive.' : 'Le train tourne en boucle. Mets-le en pause, ou touche une caisse ou la locomotive.'} />
+          <SectionHead n={T.stack.eyebrow} title={T.stack.title} mb={28} lead={canHover ? T.stack.leadHover : T.stack.leadTouch} />
           <div ref={this.stackRef} data-scene style={SCENE_BOX}>
             {this.buildStackScene()}
             <div style={{ position: 'absolute', left: 16, top: 16, right: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap', pointerEvents: 'none' }}>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: "'Silkscreen'", fontSize: 12, color: 'var(--sub,#c9c8c2)', padding: '7px 11px', borderRadius: 8, background: 'rgba(var(--ov,13,14,16),.72)', backdropFilter: 'blur(6px)', whiteSpace: 'nowrap' }}>
-                <span style={{ width: 8, height: 8, background: paused ? '#f5c518' : '#5fd068' }} />{paused ? 'à quai' : 'en circulation'}
+                <span style={{ width: 8, height: 8, background: paused ? '#f5c518' : '#5fd068' }} />{paused ? T.stack.docked : T.stack.running}
               </span>
               <Hov as="button" onClick={() => this.setState(st => ({ paused: !st.paused }))} style={tapTarget(touch, { ...UNSET, pointerEvents: 'auto', display: 'flex', alignItems: 'center', gap: 10, fontFamily: "'Silkscreen'", fontSize: 13, padding: '9px 14px', borderRadius: 10, background: '#f5c518', color: '#0d0e10', boxShadow: 'inset 0 -3px 0 #c99a00', whiteSpace: 'nowrap' })} hover={{ background: '#ffd83d' }}>
-                {paused ? '▶ repartir' : '❚❚ pause'}
+                {paused ? T.stack.resume : T.stack.pause}
               </Hov>
             </div>
           </div>
@@ -679,7 +706,7 @@ export default class Portfolio extends Component<Props, State> {
                       );
                     })}
                   </div>
-                  <span style={{ fontFamily: "'Geist Mono'", fontSize: 12, color: 'var(--faint,#6f6e69)', whiteSpace: 'nowrap', ...(mobile ? { gridColumn: 3, gridRow: 1 } : {}) }}>{c.items.length} caisses</span>
+                  <span style={{ fontFamily: "'Geist Mono'", fontSize: 12, color: 'var(--faint,#6f6e69)', whiteSpace: 'nowrap', ...(mobile ? { gridColumn: 3, gridRow: 1 } : {}) }}>{T.stack.crates(c.items.length)}</span>
                 </Hov>
               ))}
             </div>
@@ -709,12 +736,12 @@ export default class Portfolio extends Component<Props, State> {
         <section id="homelab" style={{ ...WRAP, padding: sectionPad(mobile) }}>
           <div style={{ ...HEAD_ROW, marginBottom: mobile ? 24 : 28 }}>
             <div style={COL(14)}>
-              <span style={EYEBROW}>04 / homelab</span>
-              <h2 style={H2}>Firelink, mon homelab.</h2>
-              <p style={{ ...LEAD, maxWidth: 520, textWrap: 'pretty' }}>Orchestration de conteneurs, services virtualisés et déploiement continu, réunis dans une seule archi à la maison. {canHover ? 'Clique sur' : 'Touche'} les baies, le dépôt GitOps ou le panneau.</p>
+              <span style={EYEBROW}>{T.homelab.eyebrow}</span>
+              <h2 style={H2}>{T.homelab.title}</h2>
+              <p style={{ ...LEAD, maxWidth: 520, textWrap: 'pretty' }}>{T.homelab.lead} {canHover ? T.homelab.actionHover : T.homelab.actionTouch}</p>
             </div>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-              {['#kubernetes', '#gitops', '#proxmox', '#observabilité'].map(t => <span key={t} style={{ ...TAG, padding: '4px 9px' }}>{t}</span>)}
+              {T.homelab.tags.map(tag => <span key={tag} style={{ ...TAG, padding: '4px 9px' }}>{tag}</span>)}
             </div>
           </div>
           <div style={COL(14)}>
@@ -728,8 +755,8 @@ export default class Portfolio extends Component<Props, State> {
                   <div key={it.id} onMouseEnter={canHover ? () => this.hlZone(it.id) : undefined} onMouseLeave={canHover ? () => this.hlZone(null) : undefined} style={{ display: 'flex', gap: 12, padding: 16, borderRadius: 14, border: '1px solid ' + (on ? it.color : 'rgba(var(--ln,255,255,255),.08)'), background: on ? 'rgba(var(--ln,255,255,255),.06)' : 'var(--card,#141518)', cursor: 'default', transition: 'background .15s,border-color .15s' }}>
                     <span style={{ width: 10, height: 10, marginTop: 6, flex: 'none', background: it.color, ...PX_SQ }} />
                     <div style={{ ...COL(4), minWidth: 0 }}>
-                      <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-.01em' }}>{it.t}</span>
-                      <span style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--muted,#a3a29c)', textWrap: 'pretty' }}>{it.d}</span>
+                      <span style={{ fontSize: 16, fontWeight: 600, letterSpacing: '-.01em' }}>{T.homelab.zones[it.id].t}</span>
+                      <span style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--muted,#a3a29c)', textWrap: 'pretty' }}>{T.homelab.zones[it.id].d}</span>
                     </div>
                   </div>
                 );

@@ -16,7 +16,11 @@ export type V3 = [number, number, number];
 export type Images = Record<string, HTMLImageElement | undefined>;
 export type Paint = (ctx: CanvasRenderingContext2D, w: number, h: number, imgs: Images) => void;
 
-export interface Face { o: V3; U: V3; V: V3; fw: number; fh: number; bg: string; frame?: boolean; kids?: Paint }
+/** `i18n`: the face shows translated text and is repainted on language change */
+export interface Face { o: V3; U: V3; V: V3; fw: number; fh: number; bg: string; frame?: boolean; kids?: Paint; i18n?: boolean }
+
+/** Texts shown in the scene (the sign is painted in a texture, the bubbles are HTML). */
+export interface TrainLabels { station: string; choo: string; meow: string }
 export interface SNode { name?: string; m: Matrix4; faces: Face[]; kids: SNode[]; hit?: string; noPick?: boolean }
 
 export interface Pose { x: number; y: number; th: number }
@@ -43,17 +47,18 @@ export const around = (o: V3, m: Matrix4) => chain(T(o[0], o[1], o[2]), m, T(-o[
 interface BoxOpts {
   top?: string; south?: string; east?: string; north?: string; west?: string;
   label?: Paint; topKids?: Paint; eastKids?: Paint; northKids?: Paint; westKids?: Paint;
-  all?: boolean; frame?: boolean;
+  all?: boolean; frame?: boolean; i18n?: boolean;
 }
 
 /** A DOM box: translateZ(z) at (x, y), size w×d×ht. Top/south/east faces, plus north/west/bottom with `all`. */
 export function B(x: number, y: number, z: number, w: number, d: number, ht: number, c: string, o: BoxOpts = {}): Face[] {
-  const fr = !!o.frame;
+  const fr = !!o.frame, i18n = o.i18n || undefined;
   const f: Face[] = [
     { o: [x, y, z + ht], U: [1, 0, 0], V: [0, 1, 0], fw: w, fh: d, bg: o.top || c, frame: fr, kids: o.topKids },
     { o: [x, y + d, z], U: [1, 0, 0], V: [0, 0, 1], fw: w, fh: ht, bg: o.south || shade(c, 0.8), frame: fr, kids: o.label },
     { o: [x + w, y, z], U: [0, 0, 1], V: [0, 1, 0], fw: ht, fh: d, bg: o.east || shade(c, 0.62), frame: fr, kids: o.eastKids },
   ];
+  if (i18n) f.forEach(x => { x.i18n = true; });
   if (o.all) f.push(
     { o: [x, y, z], U: [1, 0, 0], V: [0, 0, 1], fw: w, fh: ht, bg: o.north || shade(c, 0.74), frame: fr, kids: o.northKids },
     { o: [x, y, z], U: [0, 0, 1], V: [0, 1, 0], fw: ht, fh: d, bg: o.west || shade(c, 0.66), frame: fr, kids: o.westKids },
@@ -110,7 +115,8 @@ export interface TrainWorld {
   crateOrigin: Record<string, number>; // crate transform-origin x (car-local)
 }
 
-export function buildTrain(): TrainWorld {
+/** `labels` is read at paint time: mutate it and repaint the i18n faces to change language. */
+export function buildTrain(labels: TrainLabels): TrainWorld {
   const { cx0, cy0, a, r } = TRACK;
   const st: Face[] = []; // static scenery faces
   // ground board with grid + track
@@ -121,7 +127,7 @@ export function buildTrain(): TrainWorld {
   tree(40, 0, 1.1); tree(GW - 80, -2); tree(150, 2, .8);
   [cx0 - a - 30, cx0 + a + 26].forEach(x => st.push(...B(x, 34, Z, 4, 4, 54, '#5d6068'), ...B(x - 4, 30, Z + 54, 12, 12, 4, '#f5c518', { top: '#ffe066' })));
   st.push(...B(cx0 - 52, 12, Z + 5, 4, 4, 44, '#5d6068'), ...B(cx0 + 48, 12, Z + 5, 4, 4, 44, '#5d6068'));
-  st.push(...B(cx0 - 56, 10, Z + 49, 108, 6, 20, '#0d0e10', { label: lbl('gare · stack', '#f5c518', 11), top: '#f5c518' }));
+  st.push(...B(cx0 - 56, 10, Z + 49, 108, 6, 20, '#0d0e10', { label: (ctx, w, h) => paintLabel(ctx, labels.station, '#f5c518', 11, w, h), top: '#f5c518', i18n: true }));
   // interior
   st.push(...B(cx0 - 140, cy0 - 10, Z, 280, 22, 6, '#2a5f30', { top: '#3a8a42' }));
   // court decor

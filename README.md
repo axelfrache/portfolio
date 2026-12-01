@@ -9,7 +9,7 @@ Personal portfolio of Axel Frache, software engineer / DevOps apprentice. Built 
 
 - **Animated isometric scenes**: a construction site in the hero and the Firelink homelab, built in CSS 3D.
 - **Stack train** rendered with three.js (WebGL), lazy-loaded once the page is idle.
-- **Interactive sections**: delivery pipeline tour, project search and filters, light/dark theme.
+- **Interactive sections**: delivery pipeline tour, project search and filters, light/dark theme, English/French.
 - **Performance**: offscreen scenes stop rendering and their animations pause.
 
 ## Development
@@ -23,4 +23,4 @@ npm run build   # type-check and production build in dist/
 npm run lint    # oxlint
 ```
 
-All content (skills, experience, projects) lives in `src/data.ts`.
+The site is in English (default) and French, switchable from the nav. Texts live in `src/i18n/en.ts` and `src/i18n/fr.ts` (typed, so a missing translation fails the build); language-neutral data (links, colors, order) is in `src/data.ts`.

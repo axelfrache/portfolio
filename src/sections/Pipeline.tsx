@@ -5,6 +5,7 @@ import { COL, LINE, UNSET, WRAP, icon } from '../styles.ts';
 import { SectionHead } from '../SectionHead.tsx';
 import { usePauseOffscreen } from '../offscreen.ts';
 import { MOBILE, useMedia } from '../media.ts';
+import { useI18n } from '../i18n/context.ts';
 
 /** Pixel truck: static cells, built once. */
 const TRUCK_CELLS = TRUCK.flatMap((row, r) => [...row].map((ch, c) => <div key={r + '-' + c} style={{ background: TPAL[ch] || 'transparent' }} />));
@@ -23,16 +24,17 @@ export const Pipeline = memo(function Pipeline({ ink, motion, autoTour }: { ink:
   const [manual, setManual] = useState(false);
   const pauseRef = usePauseOffscreen<HTMLDivElement>();
   const mobile = useMedia(MOBILE);
+  const { t } = useI18n();
   useEffect(() => {
     if (manual || !autoTour) return;
-    const t = setInterval(() => setStage(s => (s + 1) % STAGES.length), 3400);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setStage(s => (s + 1) % STAGES.length), 3400);
+    return () => clearInterval(timer);
   }, [manual, autoTour]);
-  const cur = STAGES[stage];
+  const cur = STAGES[stage], txt = t.pipeline.stages[cur.k];
 
   return (
     <section id="pipeline" style={{ ...WRAP, padding: mobile ? '56px 24px 48px' : '96px 24px 72px' }}>
-      <SectionHead n="01 / pipeline" title="Du commit à la prod." mb={36} lead="Mes compétences, dans l'ordre où elles interviennent dans un cycle de livraison, avec les projets où je les ai pratiquées." />
+      <SectionHead n={t.pipeline.eyebrow} title={t.pipeline.title} mb={36} lead={t.pipeline.lead} />
       <div style={{ borderRadius: 20, border: LINE(.08), background: 'linear-gradient(180deg,var(--card,#16171a),var(--card2,#111215))', overflow: 'hidden' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5,minmax(0,1fr))', borderBottom: LINE(.08) }}>
           {STAGES.map((s, idx) => {
@@ -53,26 +55,26 @@ export const Pipeline = memo(function Pipeline({ ink, motion, autoTour }: { ink:
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,340px),1fr))', gap: '28px 40px', alignItems: 'start' }}>
             <div style={COL(18)}>
               <div style={COL(10)}>
-                <h3 style={{ margin: 0, fontSize: 30, fontWeight: 600, letterSpacing: '-.03em' }}>{cur.t}</h3>
-                <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, maxWidth: 500, color: 'var(--muted,#a3a29c)', textWrap: 'pretty' }}>{cur.d}</p>
+                <h3 style={{ margin: 0, fontSize: 30, fontWeight: 600, letterSpacing: '-.03em' }}>{txt.t}</h3>
+                <p style={{ margin: 0, fontSize: 16, lineHeight: 1.6, maxWidth: 500, color: 'var(--muted,#a3a29c)', textWrap: 'pretty' }}>{txt.d}</p>
               </div>
-              {cur.talk && (
-                <Hov href={cur.talk.url} target="_blank" rel="noopener" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px 12px 12px', borderRadius: 12, background: 'rgba(245,197,24,.07)', border: '1px solid rgba(245,197,24,.35)', color: 'var(--fg,#ecebe6)', maxWidth: 500 }} hover={{ background: 'rgba(245,197,24,.14)', color: 'var(--fg,#ecebe6)' }}>
+              {txt.talk && cur.talkUrl && (
+                <Hov href={cur.talkUrl} target="_blank" rel="noopener" style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '12px 14px 12px 12px', borderRadius: 12, background: 'rgba(245,197,24,.07)', border: '1px solid rgba(245,197,24,.35)', color: 'var(--fg,#ecebe6)', maxWidth: 500 }} hover={{ background: 'rgba(245,197,24,.14)', color: 'var(--fg,#ecebe6)' }}>
                   <span style={{ flex: 'none', width: 44, height: 44, borderRadius: 8, background: '#f5c518', display: 'grid', placeItems: 'center' }}>
                     <span style={{ width: 0, height: 0, borderLeft: '13px solid #0d0e10', borderTop: '8px solid transparent', borderBottom: '8px solid transparent', marginLeft: 3 }} />
                   </span>
                   <span style={{ ...COL(3), minWidth: 0 }}>
-                    <span style={{ fontFamily: "'Silkscreen'", fontSize: 11, color: 'var(--acc,#f5c518)' }}>{cur.talk.ev}</span>
-                    <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3 }}>{cur.talk.t}</span>
+                    <span style={{ fontFamily: "'Silkscreen'", fontSize: 11, color: 'var(--acc,#f5c518)' }}>{txt.talk.ev}</span>
+                    <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3 }}>{txt.talk.t}</span>
                   </span>
-                  <span style={{ marginLeft: 'auto', fontFamily: "'Geist Mono'", fontSize: 13, color: 'var(--muted,#a3a29c)', whiteSpace: 'nowrap' }}>voir ↗</span>
+                  <span style={{ marginLeft: 'auto', fontFamily: "'Geist Mono'", fontSize: 13, color: 'var(--muted,#a3a29c)', whiteSpace: 'nowrap' }}>{t.pipeline.watch}</span>
                 </Hov>
               )}
             </div>
             <div style={COL(16)}>
-              {cur.groups.map(([label, items]) => (
-                <div key={label} style={COL(8)}>
-                  <span style={{ fontFamily: "'Geist Mono'", fontSize: 12, color: 'var(--faint,#6f6e69)', textTransform: 'uppercase', letterSpacing: '.06em' }}>{label}</span>
+              {cur.groups.map((items, gi) => (
+                <div key={gi} style={COL(8)}>
+                  <span style={{ fontFamily: "'Geist Mono'", fontSize: 12, color: 'var(--faint,#6f6e69)', textTransform: 'uppercase', letterSpacing: '.06em' }}>{txt.groups[gi]}</span>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                     {items.map(([n, slug]) => (
                       <span key={n} style={{ display: 'flex', alignItems: 'center', gap: 8, fontFamily: "'Geist Mono'", fontSize: 13, padding: '7px 12px 7px 10px', borderRadius: 8, background: 'rgba(var(--ln,255,255,255),.05)', border: LINE(.1) }}>
@@ -85,9 +87,9 @@ export const Pipeline = memo(function Pipeline({ ink, motion, autoTour }: { ink:
             </div>
           </div>
           <div style={{ ...COL(12), paddingTop: 24, borderTop: LINE(.08) }}>
-            <span style={{ fontFamily: "'Silkscreen'", fontSize: 12, color: 'var(--faint,#6f6e69)' }}>mis en pratique sur</span>
+            <span style={{ fontFamily: "'Silkscreen'", fontSize: 12, color: 'var(--faint,#6f6e69)' }}>{t.pipeline.practiced}</span>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill,minmax(min(100%,220px),1fr))', gap: 10 }}>
-              {cur.proofs.map(([n, c]) => (
+              {txt.proofs.map(([n, c]) => (
                 <div key={n} style={{ ...COL(6), padding: '14px 16px', borderRadius: 12, background: 'var(--card2,#111215)', border: LINE(.08) }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 600 }}><span style={{ width: 7, height: 7, background: cur.c, flex: 'none' }} />{n}</span>
                   <span style={{ fontSize: 14, lineHeight: 1.5, color: 'var(--muted,#a3a29c)', textWrap: 'pretty' }}>{c}</span>

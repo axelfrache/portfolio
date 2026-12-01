@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { logoUrl } from '../data.ts';
 import { Anim, EASE_IN_OUT, EASE_OUT, Transition, cssKeyframes, cubicBezier, type Key } from './anim.ts';
-import { CAT_POS, RX, RY, RZ, S, T, TRACK, Z, around, buildTrain, chain, type Face, type Images, type SNode, type TrainWorld } from './build.ts';
+import { CAT_POS, RX, RY, RZ, S, T, TRACK, Z, around, buildTrain, chain, type Face, type Images, type SNode, type TrainLabels, type TrainWorld } from './build.ts';
 import { paintBackground, paintFrame, resolveVars } from './paint.ts';
 
 export const STAGE_W = 920, STAGE_H = 480;
@@ -84,11 +84,12 @@ function quadGeometry(faces: Face[], extra?: (i: number) => { color?: number[]; 
   return g;
 }
 
-interface Atlas { faces: Face[]; canvas: HTMLCanvasElement; texture: THREE.CanvasTexture; place: [number, number, number, number][] }
+interface Atlas { faces: Face[]; canvas: HTMLCanvasElement; texture: THREE.CanvasTexture; place: [number, number, number, number][]; i18n: boolean }
 
 export interface TrainOpts {
   motion: boolean;
   ln: string; // --ln theme variable (grid lines)
+  labels: TrainLabels;
   onEnter: (ab: string) => void;
   onLeave: (ab: string) => void;
   onPick: (ab: string) => void;
@@ -97,10 +98,11 @@ export interface TrainOpts {
 export class TrainScene {
   /** Loads logos and the pixel font, then builds the scene in `stage` (a 920×480 box). */
   static async create(stage: HTMLElement, opts: TrainOpts) {
-    const world = buildTrain();
+    const labels = { ...opts.labels };
+    const world = buildTrain(labels);
     const entries = await Promise.all(world.crateKeys.map(async ab => [ab, await loadImage(logoUrl(ab))] as const));
     await document.fonts.load('11px Silkscreen').catch(() => undefined);
-    return new TrainScene(stage, opts, world, Object.fromEntries(entries));
+    return new TrainScene(stage, opts, world, Object.fromEntries(entries), labels);
   }
 
   private renderer: THREE.WebGLRenderer;
@@ -130,10 +132,10 @@ export class TrainScene {
   private catJump: Anim | null = null; private catBubbleUntil = 0;
   private clock = 0; private lastNow = 0; // time base of the CSS (infinite) animations
 
-  private opts: TrainOpts; private world: TrainWorld; private imgs: Images;
+  private opts: TrainOpts; private world: TrainWorld; private imgs: Images; private labels: TrainLabels;
 
-  private constructor(stage: HTMLElement, opts: TrainOpts, world: TrainWorld, imgs: Images) {
-    this.opts = opts; this.world = world; this.imgs = imgs;
+  private constructor(stage: HTMLElement, opts: TrainOpts, world: TrainWorld, imgs: Images, labels: TrainLabels) {
+    this.opts = opts; this.world = world; this.imgs = imgs; this.labels = labels;
     this.vars = { ln: opts.ln };
     this.k = Math.min(3, Math.max(2, Math.ceil((window.devicePixelRatio || 1) * 1.5)));
     this.canvas = document.createElement('canvas');
@@ -158,8 +160,8 @@ export class TrainScene {
       return el;
     };
     this.tag = bubble(12, '4px 8px', '', { background: '#0d0e10', color: '#ecebe6', border: '2px solid #f5c518', boxShadow: 'none' });
-    this.catBubble = bubble(12, '3px 8px', 'miaou !');
-    this.locoBubble = bubble(13, '4px 9px', 'tchou tchou !');
+    this.catBubble = bubble(12, '3px 8px', labels.meow);
+    this.locoBubble = bubble(13, '4px 9px', labels.choo);
     const [cx, cy] = project(CAT_POS[0], CAT_POS[1], Z + 56);
     this.catBubble.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-100%)`;
     stage.append(this.canvas, this.tag, this.catBubble, this.locoBubble);
@@ -222,7 +224,7 @@ export class TrainScene {
     texture.colorSpace = THREE.NoColorSpace;
     texture.minFilter = THREE.LinearMipmapLinearFilter;
     texture.anisotropy = this.renderer.capabilities.getMaxAnisotropy();
-    const atlas: Atlas = { faces, canvas, texture, place };
+    const atlas: Atlas = { faces, canvas, texture, place, i18n: faces.some(f => f.i18n) };
     this.paintAtlas(atlas);
     this.atlases.push(atlas);
     if (themed) this.themed.push(atlas);
@@ -283,6 +285,15 @@ export class TrainScene {
     if (this.vars.ln === ln) return;
     this.vars.ln = ln;
     this.themed.forEach(a => this.paintAtlas(a));
+  }
+
+  /** Language change: bubbles text + repaint of the textures showing text. */
+  setLabels(l: TrainLabels) {
+    if (l.station === this.labels.station && l.choo === this.labels.choo && l.meow === this.labels.meow) return;
+    Object.assign(this.labels, l);
+    this.catBubble.textContent = l.meow;
+    this.locoBubble.textContent = l.choo;
+    this.atlases.filter(a => a.i18n).forEach(a => this.paintAtlas(a));
   }
 
   /** Called when the scene goes offscreen: resume later without a time jump. */
