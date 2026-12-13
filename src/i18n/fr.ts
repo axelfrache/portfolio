@@ -16,6 +16,7 @@ export const fr: Messages = {
     location: 'Montpellier · en alternance',
     intro: "Élève ingénieur à Polytech Montpellier, en alternance chez MARCO par Agysoft. Je conçois des applications en microservices et l'infrastructure qui les fait tourner : CI/CD, Kubernetes en GitOps et observabilité, du poste de dev jusqu'à la production.",
     cta: 'Voir les projets',
+    caption: '// pas si simple.',
     bubbles: ['vas-y !', 'tac tac', 'go prod !'],
   },
   pipeline: {
