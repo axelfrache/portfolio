@@ -1,5 +1,6 @@
 import { memo, useEffect, useState } from 'react';
 import { Hov } from '../Hov.tsx';
+import { Arrow } from '../Arrow.tsx';
 import { STAGES, TPAL, TRUCK, iconUrl } from '../data.ts';
 import { COL, LINE, UNSET, WRAP, icon } from '../styles.ts';
 import { SectionHead } from '../SectionHead.tsx';
@@ -67,7 +68,7 @@ export const Pipeline = memo(function Pipeline({ ink, motion, autoTour }: { ink:
                     <span style={{ fontFamily: "'Silkscreen'", fontSize: 11, color: 'var(--acc,#f5c518)' }}>{txt.talk.ev}</span>
                     <span style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.3 }}>{txt.talk.t}</span>
                   </span>
-                  <span style={{ marginLeft: 'auto', fontFamily: "'Geist Mono'", fontSize: 13, color: 'var(--muted,#a3a29c)', whiteSpace: 'nowrap' }}>{t.pipeline.watch}</span>
+                  <span style={{ marginLeft: 'auto', fontFamily: "'Geist Mono'", fontSize: 13, color: 'var(--muted,#a3a29c)', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: 6 }}>{t.pipeline.watch} <Arrow /></span>
                 </Hov>
               )}
             </div>

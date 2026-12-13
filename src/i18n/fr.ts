@@ -23,7 +23,7 @@ export const fr: Messages = {
     title: 'Du commit à la prod.',
     lead: "Mes compétences, dans l'ordre où elles interviennent dans un cycle de livraison, avec les projets où je les ai pratiquées.",
     practiced: 'mis en pratique sur',
-    watch: 'voir ↗',
+    watch: 'voir',
     stages: {
       CODE: {
         t: 'Développer',

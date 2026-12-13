@@ -23,7 +23,7 @@ export const en: Messages = {
     title: 'From commit to prod.',
     lead: 'My skills, in the order they come into play in a delivery cycle, with the projects where I put them to use.',
     practiced: 'put into practice on',
-    watch: 'watch ↗',
+    watch: 'watch',
     stages: {
       CODE: {
         t: 'Develop',
