@@ -1,5 +1,6 @@
 import { Component, createElement as h, type CSSProperties, type ReactNode } from 'react';
 import { Hov } from './Hov.tsx';
+import { Arrow } from './Arrow.tsx';
 import { DARK, INVENTORY, LAB, LIGHT, PROJECTS, STAGES, STUDIES, logoUrl, iconUrl, type LabId } from './data.ts';
 import { DICTIONARIES, type Locale, type Messages } from './i18n/context.ts';
 import { ease2, shade } from './util.ts';
@@ -597,7 +598,7 @@ export default class Portfolio extends Component<Props, State> {
 
     const navLink: CSSProperties = tapTarget(touch, { padding: touch ? '0 12px' : '6px 10px', borderRadius: 8, color: 'var(--muted,#a3a29c)', whiteSpace: 'nowrap' });
     const navHover: CSSProperties = { background: 'rgba(var(--ln,255,255,255),.06)', color: 'var(--fg,#ecebe6)' };
-    const ghostBtn: CSSProperties = { fontSize: 15, fontWeight: 500, color: 'var(--fg,#ecebe6)', padding: '13px 20px', borderRadius: 11, border: LINE(.14), whiteSpace: 'nowrap' };
+    const ghostBtn: CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 15, fontWeight: 500, color: 'var(--fg,#ecebe6)', padding: '13px 20px', borderRadius: 11, border: LINE(.14), whiteSpace: 'nowrap' };
 
     const navLinks = (
       <div className={mobile ? 'no-scrollbar' : undefined} style={mobile
@@ -663,8 +664,8 @@ export default class Portfolio extends Component<Props, State> {
             </div>
             <p style={{ margin: 0, fontSize: 18, lineHeight: 1.6, maxWidth: 520, color: 'var(--muted,#a3a29c)', textWrap: 'pretty' }}>{T.hero.intro}</p>
             <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
-              <Hov href="#projets" style={{ fontSize: 15, fontWeight: 600, background: 'var(--fg,#ecebe6)', color: 'var(--bg,#0d0e10)', padding: '13px 20px', borderRadius: 11, whiteSpace: 'nowrap', display: 'flex', gap: 10, alignItems: 'center' }} hover={{ background: '#ffffff', color: '#0d0e10' }}>{T.hero.cta} <span style={{ fontFamily: "'Silkscreen'" }}>→</span></Hov>
-              <Hov href="https://github.com/axelfrache" style={ghostBtn} hover={HOVER_BG}>GitHub ↗</Hov>
+              <Hov href="#projets" style={{ fontSize: 15, fontWeight: 600, background: 'var(--fg,#ecebe6)', color: 'var(--bg,#0d0e10)', padding: '13px 20px', borderRadius: 11, whiteSpace: 'nowrap', display: 'flex', gap: 10, alignItems: 'center' }} hover={{ background: '#ffffff', color: '#0d0e10' }}>{T.hero.cta} <Arrow dir="right" /></Hov>
+              <Hov href="https://github.com/axelfrache" style={ghostBtn} hover={HOVER_BG}>GitHub <Arrow /></Hov>
             </div>
           </div>
           <div ref={this.sceneRef} data-scene aria-hidden="true" style={{ width: '100%', maxWidth: 600, justifySelf: 'center', position: 'relative' }}>

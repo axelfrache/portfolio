@@ -1,5 +1,6 @@
 import { memo, useState } from 'react';
 import { Hov } from '../Hov.tsx';
+import { Arrow } from '../Arrow.tsx';
 import { PMAX, PROJECTS, PTECH, PTYPES, type Project, type ProjectType } from '../data.ts';
 import { hash, rng, shade } from '../util.ts';
 import { CARD, COL, HOVER_BG, LINE, TAG, UNSET, WRAP, icon, sectionPad, tapTarget } from '../styles.ts';
@@ -82,11 +83,11 @@ export const Projects = memo(function Projects() {
               </div>
               <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8, paddingTop: 14, borderTop: LINE(.07) }}>
                 <Hov href={p.url} target="_blank" rel="noopener" style={tapTarget(touch, { display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 500, padding: '7px 12px', borderRadius: 9, border: LINE(.14), color: 'var(--fg,#ecebe6)' })} hover={{ ...HOVER_BG, color: 'var(--fg,#ecebe6)' }}>
-                  {p.url.includes('github.com') ? 'GitHub' : t.projects.article} <span style={{ fontFamily: "'Silkscreen'", fontSize: 12 }}>↗</span>
+                  {p.url.includes('github.com') ? 'GitHub' : t.projects.article} <Arrow />
                 </Hov>
                 {p.live && (
                   <Hov href={p.live} target="_blank" rel="noopener" style={tapTarget(touch, { display: 'flex', alignItems: 'center', gap: 8, fontSize: 14, fontWeight: 600, padding: '7px 12px', borderRadius: 9, background: '#f5c518', color: '#0d0e10', boxShadow: 'inset 0 -2px 0 #c99a00' })} hover={{ background: '#ffd83d', color: '#0d0e10' }}>
-                    <span style={{ width: 7, height: 7, background: '#0d0e10' }} />{p.liveLabel} <span style={{ fontFamily: "'Silkscreen'", fontSize: 12 }}>↗</span>
+                    <span style={{ width: 7, height: 7, background: '#0d0e10' }} />{p.liveLabel} <Arrow />
                   </Hov>
                 )}
               </div>
@@ -107,7 +108,7 @@ export const Projects = memo(function Projects() {
           <span style={{ fontSize: 15, color: 'var(--muted,#a3a29c)' }}>{t.projects.rest.text}</span>
         </span>
         <span style={{ position: 'relative', display: 'flex', alignItems: 'center', gap: 10, fontSize: 15, fontWeight: 600, padding: '13px 18px', borderRadius: 11, background: '#f5c518', color: '#0d0e10', boxShadow: 'inset 0 -3px 0 #c99a00', whiteSpace: 'nowrap' }}>
-          <span style={icon('url(https://cdn.simpleicons.org/github/0d0e10)', 16)} />{t.projects.rest.cta} <span style={{ fontFamily: "'Silkscreen'" }}>↗</span>
+          <span style={icon('url(https://cdn.simpleicons.org/github/0d0e10)', 16)} />{t.projects.rest.cta} <Arrow />
         </span>
       </Hov>
     </section>
