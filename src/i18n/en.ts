@@ -16,6 +16,7 @@ export const en: Messages = {
     location: 'Montpellier · work-study',
     intro: 'Engineering student at Polytech Montpellier, in a work-study program at MARCO par Agysoft. I design microservice applications and the infrastructure that runs them: CI/CD, Kubernetes with GitOps and observability, from the dev machine all the way to production.',
     cta: 'See projects',
+    caption: '// not that easy.',
     bubbles: ['go!', 'tap tap', 'ship it!'],
   },
   pipeline: {

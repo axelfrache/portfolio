@@ -670,6 +670,7 @@ export default class Portfolio extends Component<Props, State> {
           </div>
           <div ref={this.sceneRef} data-scene aria-hidden="true" style={{ width: '100%', maxWidth: 600, justifySelf: 'center', position: 'relative' }}>
             {this.buildScene()}
+            <p style={{ margin: '14px 0 0', textAlign: 'center', fontFamily: "'Geist Mono'", fontSize: 12, color: 'var(--muted,#a3a29c)', opacity: .55 }}>{T.hero.caption}</p>
           </div>
         </header>
 

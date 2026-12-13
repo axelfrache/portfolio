@@ -20,7 +20,7 @@ export interface Messages {
     language: string;
     theme: string;
   };
-  hero: { location: string; intro: string; cta: string; bubbles: [string, string, string] };
+  hero: { location: string; intro: string; cta: string; caption: string; bubbles: [string, string, string] };
   pipeline: { eyebrow: string; title: string; lead: string; practiced: string; watch: string; stages: Record<StageKey, StageText> };
   stack: {
     eyebrow: string; title: string; leadHover: string; leadTouch: string;
